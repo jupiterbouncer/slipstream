@@ -11,8 +11,9 @@ const release = JSON.parse(read('release.json'));
 const html = read('index.html');
 assert.deepEqual(JSON.parse(html.match(/id="release-info" type="application\/json">([^<]+)/)[1]), release);
 const git = args => execFileSync('git', args, { encoding: 'utf8' });
-assert.equal(release.commit, git(['rev-parse', 'HEAD']).trim());
-assert.equal(Date.parse(release.buildDate), Number(git(['show', '-s', '--format=%ct', 'HEAD'])) * 1000);
+const expected = process.argv[3] || 'HEAD';
+assert.equal(release.commit, git(['rev-parse', '--verify', expected + '^{commit}']).trim());
+assert.equal(Date.parse(release.buildDate), Number(git(['show', '-s', '--format=%ct', release.commit])) * 1000);
 const prefix = 'assets/' + release.commit + '/';
 const installed = readdirSync(root, {recursive:true,withFileTypes:true})
   .filter(e => e.isFile()).map(e => path.relative(root, path.join(e.parentPath,e.name)).split(path.sep).join('/'));

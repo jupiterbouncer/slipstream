@@ -172,6 +172,12 @@ try {
   });
   const replaced = await codeOf(sender);
   await capture(sender, 'pairing');
+  await sender.evaluate("Object.defineProperty(navigator.clipboard, 'writeText', { configurable:true, value: async text => { window.testClipboard = text; } })");
+  await sender.click('#copy-code');
+  assert.equal(await sender.evaluate('testClipboard'), replaced);
+  await sender.click('#copy-link');
+  assert.equal(new URL(await sender.evaluate('testClipboard')).searchParams.get('join'), replaced);
+  await sender.evaluate('delete navigator.clipboard.writeText');
   await sender.click('#new-code');
   await waitFor('regenerated code', () => sender.evaluate("document.querySelector('#new-code').disabled === false && document.querySelector('#host-code-text').textContent !== " + JSON.stringify(replaced)));
   const first = await codeOf(sender);
@@ -406,6 +412,27 @@ try {
   await receiver.evaluate("document.querySelector('#join-code-input').value=" + JSON.stringify(manualCode));
   await receiver.click('#btn-submit-join');
   await waitFor('manual pairing', () => receiver.evaluate("!!document.querySelector('#screen-connected.active')"));
+  if (process.argv.includes('--large-files')) {
+    for (const size of [10, 50, 100]) {
+      const name = 'boundary-' + size + '.bin';
+      const bytes = Buffer.alloc(size * 1024 ** 2);
+      for (let offset = 0; offset < bytes.length; offset++) bytes[offset] = offset % 251;
+      const expected = createHash('sha256').update(bytes).digest('hex');
+      const file = path.join(temp, name);
+      await writeFile(file, bytes);
+      if (size !== 10) await sender.click('#btn-send-another');
+      await sender.selectFiles('#file-input', [file]);
+      await sender.click('#btn-send-file');
+      await receiver.click('#btn-accept-transfer');
+      await waitFor(name + ' verified', () => receiver.evaluate("document.querySelector('#verified-files li:last-child')?.textContent.includes(" + JSON.stringify(name) + ")"));
+      await receiver.click('#verified-files li:last-child a');
+      const received = await waitFor(name + ' downloaded', () => readFile(path.join(downloadPath, name)).catch(() => null));
+      assert.equal(received.length, bytes.length);
+      assert.equal(createHash('sha256').update(received).digest('hex'), expected);
+      await waitFor(name + ' acknowledged', () => sender.evaluate("!!document.querySelector('#transfer-state-pill.completed')"));
+      console.log(size + ' MiB browser download verified', expected);
+    }
+  }
   // Drive the native state-change listener while leaving the real RTCDataChannel open.
   await receiver.evaluate("Object.defineProperty(testPeer, 'iceConnectionState', {configurable:true, value:'disconnected'}); testPeer.dispatchEvent(new Event('iceconnectionstatechange'))");
   assert.ok(await receiver.evaluate("!!document.querySelector('#screen-connected.active') && document.querySelector('#header-status').classList.contains('recovering')"));

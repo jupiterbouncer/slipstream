@@ -145,6 +145,13 @@ export async function checkSharing({ sender, receiver, temp, waitFor }) {
       }
     }
   }
+  await sender.command('Emulation.setDeviceMetricsOverride', { width: 375, height: 844, deviceScaleFactor: 1, mobile: true });
+  await sender.evaluate("document.documentElement.style.fontSize = '200%'");
+  for (const name of ['messages','files','activity']) {
+    await sender.click('#tab-' + name);
+    assert.ok(await sender.evaluate("document.documentElement.scrollWidth <= innerWidth"), 'enlarged text on ' + name);
+  }
+  await sender.evaluate("document.documentElement.style.removeProperty('font-size')");
   // A shortened viewport exercises composer access; native iOS keyboard behavior needs a device.
   for (const [width, height] of [[390, 385], [844, 390]]) {
     await sender.command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
