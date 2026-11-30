@@ -1,5 +1,8 @@
 # Slipstream Phase 2 — QA Test Execution & Bug Report
 
+Historical phase material. Consult the [release acceptance register](release/ACCEPTANCE.md) for current build evidence and physical test instructions.
+
+
 **Report ID:** `QA-P2-EXEC-001`  
 **Date:** 2026-11-18  
 **QA Lead:** Person 5  

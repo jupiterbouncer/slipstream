@@ -543,6 +543,8 @@ Use Section 10 as the minimum test contract. QA should report the transfer ID (o
 
 ## 8. Timeouts, disconnection, and cleanup
 
+Once accepted, actual chunk transmission or receipt renews a 60-second inactivity deadline. The sender also recognizes increasing receiver-confirmed progress while sending. The final verified acknowledgment has its own bounded wait. Total transfer duration and pairing-code expiry do not impose a transfer deadline. An expired recovery window requires pairing again and resending incomplete files. Terminal summaries omit contents and filenames.
+
 Use these initial defaults:
 
 | Condition | Default behaviour |
