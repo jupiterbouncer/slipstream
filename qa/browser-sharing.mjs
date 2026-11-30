@@ -73,6 +73,27 @@ export async function checkSharing({ sender, receiver, temp, waitFor }) {
   await sender.click('#send-text');
   await wait(receiver, 'unread message while reading history', "!document.querySelector('#new-messages').hidden && document.querySelector('#received-text').scrollTop < 10");
   await receiver.click('#new-messages');
+  const tree = await sender.command('Accessibility.getFullAXTree');
+  for (const label of ['Paste from clipboard', 'Send message']) {
+    assert.ok(tree.nodes.some(node => node.role?.value === 'button' && node.name?.value === label));
+  }
+  if (process.env.SLIPSTREAM_SCREENSHOTS) {
+    for (const [from, to, message] of [
+      [receiver, sender, 'Hey! Can you send the project files?'],
+      [sender, receiver, 'Sure, sending them now.'],
+      [receiver, sender, 'Perfect, thanks!'],
+    ]) {
+      await fill(from, 'share-text', message);
+      await from.click('#send-text');
+      await wait(to, 'conversation delivered', "document.querySelector('#received-text article:last-child pre').textContent === " + JSON.stringify(message));
+    }
+    await capture(sender, 'conversation');
+    await sender.click('.settings-trigger');
+    await fill(sender, 'nickname', 'Alexandra from the design studio');
+    await sender.click('#save-name');
+    await sender.click('#modal-settings [data-close-modal]');
+    await capture(sender, 'long-name');
+  }
   await sender.click('#tab-files');
   await receiver.click('#tab-files');
   await receiver.click('#request-file');
@@ -169,5 +190,5 @@ export async function checkSharing({ sender, receiver, temp, waitFor }) {
   await wait(sender, 'Escape restores focus', "document.activeElement.dataset.modal === 'modal-help' && !document.querySelector('#modal-help').open");
   await sender.click('#modal-settings [data-close-modal]');
   await sender.click('#tab-files');
-  console.log('Phase 3 sharing, per-file consent, preview cleanup, dialog focus and seven responsive widths passed.');
+  console.log('Per-file consent, conversation history, preview cleanup, dialog focus and eight responsive widths passed.');
 }

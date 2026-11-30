@@ -77,7 +77,8 @@ function file(size) {
 
 for (const size of [0, 1, 16383, 16384, 16385, 1024 * 1024, 3 * 1024 * 1024 + 7, 10 * 1024 ** 2, 50 * 1024 ** 2, TransferProtocol.maxFileSize]) {
   test('verify and acknowledge ' + size + ' bytes', async () => {
-    const f = fixture(), original = file(size);
+    // Large-file verification exercises the production deadline, including receiver hashing.
+    const f = fixture({ timeoutMs: 60_000 }), original = file(size);
     const { done } = await f.offer(original);
     assert.equal(f.chunks.length, 0);
     const drainTimer = setInterval(f.drain, 3);

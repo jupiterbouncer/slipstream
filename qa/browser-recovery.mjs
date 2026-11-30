@@ -1,7 +1,7 @@
 import { capture, checkSharing } from './browser-sharing.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -225,7 +225,8 @@ try {
     };`);
   console.log('Transient ICE POST recovery and bidirectional chat passed.');
   await sender.click('#tab-files');
-  const name = 'slipstream-test.bin', original = randomBytes(1024 * 1024 + 1);
+  const name = 'slipstream-test.bin', original = Buffer.alloc(1024 * 1024 + 1);
+  for (let i = 0; i < original.length; i++) original[i] = i % 251;
   const fixture = path.join(temp, name);
   await writeFile(fixture, original);
   await sender.selectFiles('#file-input', [fixture]);

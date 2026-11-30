@@ -2030,6 +2030,8 @@ h1, h2, h3 {
 .bubble pre a { display: inline; color: #175c50; text-decoration: underline; overflow-wrap: anywhere; }
 #name-feedback[data-success]:not(:empty) { color: #216e59; }
 #name-feedback[data-success]:not(:empty)::before { content: '✓ '; }
+#name-feedback { min-height: 1.4em; margin-top: 6px; }
+@media (pointer: coarse) { .message-actions button { min-height: 44px; } }
 #nickname[aria-invalid="true"] { border-color: #a53520; }
 #end-session { color: #983823; }
 @media (max-width: 640px), (orientation: landscape) and (max-height: 520px) {
