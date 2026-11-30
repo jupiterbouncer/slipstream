@@ -20,9 +20,9 @@ const TransferProtocol = {
 };
 
 class SlipstreamTransfer {
-  constructor(role, { peer, maxFileSize = TransferProtocol.maxFileSize, onStateChange = () => {},
+  constructor(role, { peer, maxFileSize = TransferProtocol.maxFileSize, timeoutMs = 60_000, onStateChange = () => {},
     onProgress = () => {}, onComplete = () => {}, onError = () => {} }) {
-    Object.assign(this, { role, peer, maxFileSize, onStateChange, onProgress, onComplete, onError });
+    Object.assign(this, { role, peer, maxFileSize, timeoutMs, onStateChange, onProgress, onComplete, onError });
     this.active = null;
     this.destroyed = false;
     this.lastCancelled = null;
@@ -33,8 +33,18 @@ class SlipstreamTransfer {
   }
 
   enter(state) {
+    this.active.started ??= performance.now();
     this.active.state = state;
     this.onStateChange(state);
+  }
+
+  // Only actual byte progress extends an active transfer's inactivity deadline.
+  watchProgress() {
+    const transfer = this.active;
+    clearTimeout(transfer.timer);
+    transfer.timer = setTimeout(() => {
+      if (this.active === transfer) this.cancel('timeout');
+    }, this.timeoutMs);
   }
 
   finish(state, details = {}) {
@@ -44,6 +54,14 @@ class SlipstreamTransfer {
     clearTimeout(transfer.timer);
     transfer.abort?.abort();
     if (transfer.chunks) transfer.chunks.length = 0;
+    const summary = {
+      id: transfer.id, role: this.role, status: state, expectedBytes: transfer.file.size,
+      receivedBytes: details.bytesReceived ?? transfer.bytes ?? transfer.confirmed ?? 0,
+      durationMs: Math.round(performance.now() - transfer.started),
+      verified: state === 'completed' ? true : details.code === 'HASH_MISMATCH' ? false : null,
+      acknowledgmentReceived: this.role === 'sender' ? state === 'completed' : null,
+    };
+    this.peer.recordTransfer?.(summary);
     const result = { transferId: transfer.id, ...details };
     transfer.resolve?.({ state, ...result });
     this.onStateChange(state, result);

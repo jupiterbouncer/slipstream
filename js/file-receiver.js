@@ -25,6 +25,7 @@ class SlipstreamFileReceiver extends SlipstreamTransfer {
     if (this.active?.state !== 'awaiting-decision') return;
     try {
       this.enter('ready');
+      this.watchProgress();
       this.send('file-accept', this.active.id);
     } catch {
       this.channelClosed();
@@ -72,6 +73,7 @@ class SlipstreamFileReceiver extends SlipstreamTransfer {
     }
     t.chunks.push(chunk);
     t.bytes += chunk.byteLength;
+    this.watchProgress();
     const progress = { bytesReceived: t.bytes, totalBytes: t.file.size };
     this.onProgress({ transferId: t.id, ...progress });
     const now = performance.now();

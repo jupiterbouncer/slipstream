@@ -1,10 +1,13 @@
 # Slipstream — Live Demo & Presentation Walkthrough Script
 
+Historical phase material. Consult the [release acceptance register](release/ACCEPTANCE.md) for current build evidence and physical test instructions.
+
+
 **Document ID:** `QA-DEMO-001`  
 **Purpose:** Step-by-step presentation script and live demonstration checklist for class presentations, project evaluation, and grading defense.  
 **Demonstration Length:** 5–7 minutes  
 **Required Equipment:**
-1. **Host Device (Laptop):** Displaying Slipstream on projector/screen (`http://192.168.x.x:8000`).
+1. **Host Device (Laptop):** Displaying Slipstream on projector/screen (the permitted HTTPS QA origin).
 2. **Joiner Device (Mobile Phone):** On the same local Wi-Fi.
 3. **Local Signaling Server:** Running PHP CLI (`php -S 0.0.0.0:8000 router.php`) + MySQL.
 

@@ -1,7 +1,6 @@
 class SlipstreamFileSender extends SlipstreamTransfer {
   constructor(options) {
     super('sender', options);
-    this.timeoutMs = options.timeoutMs ?? 60_000;
   }
 
   async start(file) {
@@ -65,6 +64,7 @@ class SlipstreamFileSender extends SlipstreamTransfer {
         if (t.state !== 'awaiting-acceptance') break;
         clearTimeout(t.timer);
         this.enter('sending');
+        this.watchProgress();
         this.sendChunks(t).catch(() => {
           if (this.active === t) this.fail('INTERNAL_ERROR', 'File transmission was interrupted.');
         });
@@ -73,6 +73,7 @@ class SlipstreamFileSender extends SlipstreamTransfer {
         const bytes = message.bytesReceived;
         if (!['sending', 'awaiting-verification'].includes(t.state) || !Number.isSafeInteger(bytes)
           || bytes < t.confirmed || bytes > t.bytesSent || message.totalBytes !== t.file.size) break;
+        if (bytes > t.confirmed && t.state === 'sending') this.watchProgress();
         t.confirmed = bytes;
         this.onProgress({ transferId: t.id, bytesReceived: bytes, totalBytes: t.file.size });
         return;
@@ -98,7 +99,9 @@ class SlipstreamFileSender extends SlipstreamTransfer {
       this.peer.sendBinary(chunk);
       t.bytesSent += chunk.byteLength;
       t.chunksSent++;
+      this.watchProgress();
     }
+    clearTimeout(t.timer);
     this.enter('awaiting-verification');
     t.timer = setTimeout(() => this.cancel('timeout'), this.timeoutMs);
     this.send('file-complete', t.id, { bytesSent: t.bytesSent, chunksSent: t.chunksSent, sha256: t.metadata.hash.value });
