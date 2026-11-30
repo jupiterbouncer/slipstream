@@ -23,9 +23,9 @@ Windows, PHP 8.2.33 with PDO MySQL, disposable MySQL 8.0.46, Node 24.13.0 and Ch
 | Five-minute packaged session | PASS | Normal local configuration, open Chrome session. After 300 idle seconds the selected host/host pair succeeded with zero recorded interruptions. Subsequent verified transfers, QR and recovery checks passed. |
 | Workspace and visual QA | PASS | Populated chat, literal markup, multiline text and links, names, empty Send, reading older messages, clipboard fallback, activity, requests, previews, queue, retained downloads, keyboard focus, reduced motion and QR camera simulation. Tested accessible names through Chrome’s accessibility tree and checked 200% root text sizing. Eight widths from 320 to 1280 px including 414, plus 844×390 landscape and a 390×385 shortened viewport. |
 | Live source inspection | PASS | Normal Chrome reached the live site. After line-ending normalization, all 18 compared public homepage/stylesheet/application-script responses matched staging; five differed from master and eight from the then-current RC frontend source. Installed TURN config was excluded. The hosted page has no release marker. Public assets cannot establish private configuration, backend identity or the exact deployed commit. |
-| Hosted candidate SHA and smoke transfer | BLOCKED | Await owner-authorized upload, normal-browser SHA comparison and endpoint evidence. |
+| Candidate frontend identity and physical smoke transfer | PASS | Owner saw the expected Diagnostics label. All three endpoint exports contain the full candidate SHA. Reports (5) and (6) agree on the same completed transfer. The exports do not attest the backend source or an on-disk download hash. |
 | Real mobile camera, network loss, iOS keyboard and suspension | PENDING PHYSICAL TEST | Synthetic camera, shortened viewport and injected browser state changes exercise application behavior. Test the native events on Safari. |
-| Live authenticated TURN allocation on this candidate | PENDING PHYSICAL TEST | Unit tests cover provider validation, timeouts, STUN fallback and selected relay classification. Only a real selected relay transfer with the installed credential verifies live fallback. |
+| Automatic TURN fallback on this candidate | PASS | Both endpoints in reports (5) and (6) recorded available TURN and selected a succeeded relay path. The receiver verified the file and the sender received its acknowledgment. |
 
 ### Security and deployment review
 
@@ -38,6 +38,15 @@ The hosted frontend worked in normal Chrome. A command-line TLS client could not
 **Connection 7, Phase 5, 30 November.** Owner identified the devices as iPhone Safari on mobile data and HP Brave on school Wi-Fi. The host selected a nominated, succeeded **srflx ↔ srflx** pair while relay candidates were available. It received 47 responses to 47 outbound requests and answered all 50 incoming checks. Selected RTT was 202 ms. The channel opened in 11.370 s with zero recorded interruptions over a 134 s attempt. Eight local submissions were acknowledged, six remote candidates applied with zero application failures, and the post-open cutoff had zero pending rows. Nine 701 gathering events coexisted with successful direct transport. This confirms direct connectivity on these two networks. Only one endpoint report was supplied. Phase 5 has no file outcome fields, and no independent download hash was supplied.
 
 **Earlier sessions.** Owner reported a direct two-laptop connection on a third-device hotspot, successful Safari/laptop sharing through Metered, and a separate relay interruption. Phase 4 report (4) selected relay/srflx after unanswered direct checks. These observations neither identify a specific network restriction nor establish the result on a new release. Raw device reports and secrets are excluded from the repository.
+
+### Candidate physical transfers on 30 November 2026
+
+| Direction | Endpoint evidence | Result |
+| --- | --- | --- |
+| Laptop → phone | Reports (5) and (6) have the same transfer ID. Selected pairs were srflx/relay and relay/srflx respectively. | PASS for application verification and sender acknowledgment. Both recorded exactly 180,688 bytes. |
+| Phone → laptop | Report (7) is a second session. The laptop selected relay/srflx. | PASS for receiver verification of 133,870 bytes. The phone sender's acknowledgment is unconfirmed. |
+
+All three snapshots identified the candidate and recorded zero interruptions. Network, browsers, QR use and independently calculated download hashes were not supplied for these runs. The specific matrix rows below remain open pending those details. The earlier Phase 5 direct connection used a different build.
 
 ## Physical-device matrix
 
@@ -78,4 +87,4 @@ Additional mobile views: [Conversation](after/mobile/conversation.png) · [Long 
 
 ## Decision
 
-**READY FOR PHYSICAL ACCEPTANCE.** Production promotion remains blocked by physical evidence, permitted-use confirmation and identification of the deployed candidate. For each test append date, build, device/browser, sender, mode, selected types at both ends, file sizes, hashes, duration, status and a private evidence reference. Accepted statuses are PASS, FAIL, PENDING PHYSICAL TEST, BLOCKED and NOT APPLICABLE.
+**READY FOR PHYSICAL ACCEPTANCE.** The candidate has demonstrated physical relayed transfers in both directions. The remaining physical gates include independent download hashes, a direct-route test, native QR, a larger transfer and recovery over an extended session. Provider permission and the hosted release manifest check also remain open. For each test append date, build, device/browser, sender, mode, selected types at both ends, file sizes, hashes, duration, status and a private evidence reference. Accepted statuses are PASS, FAIL, PENDING PHYSICAL TEST, BLOCKED and NOT APPLICABLE.
