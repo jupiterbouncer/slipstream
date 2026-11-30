@@ -386,13 +386,14 @@
               <div class="conversation">
                 <p id="chat-empty">Start a conversation with <span data-person="peer"></span>.</p>
                 <div id="received-text" role="log" aria-label="Conversation"></div>
+                <button type="button" id="new-messages" hidden>New messages ↓</button>
                 <form id="share-panel">
                   <label class="sr-only" for="share-text">Message to your peer</label>
-                  <textarea id="share-text" rows="2" maxlength="8192" placeholder="Write a message or paste a link…"></textarea>
-                  <div class="composer-actions"><button type="button" class="btn btn-ghost" id="paste-text">Paste</button>
-                    <button type="submit" class="btn btn-primary" id="send-text">Send <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 17 10-10m-8 0h8v8"/></svg></button></div>
-                  <p id="share-feedback" role="status"></p>
+                  <button type="button" id="paste-text" aria-label="Paste from clipboard" title="Paste"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="white"/></svg></button>
+                  <textarea id="share-text" rows="1" maxlength="8192" placeholder="Write a message…"></textarea>
+                  <button type="submit" id="send-text" aria-label="Send message" title="Send" disabled><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
                 </form>
+                <p id="share-feedback" role="status"></p>
               </div>
             </section>
             <section id="view-activity" class="workspace-page" role="tabpanel" tabindex="0" aria-labelledby="tab-activity" hidden>

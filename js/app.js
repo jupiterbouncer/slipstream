@@ -330,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     next.classList.remove('unread');
     if (name === 'activity') renderSession();
-    if (name === 'messages') byId('received-text').scrollTop = byId('received-text').scrollHeight;
+    if (name === 'messages') textSharing.shown();
   }
   tabs.forEach((tab, index) => {
     tab.onclick = () => selectView(tab.id.slice(4));
@@ -368,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
     headerStatus.classList.toggle('connected', open && !recovering);
     headerStatus.classList.toggle('recovering', recovering);
     headerStatusText.textContent = recovering ? 'Reconnecting…' : open ? 'Connected' : 'Local Network';
-    byId('paste-text').disabled = byId('send-text').disabled = !open || recovering;
+    textSharing.setAvailable(open && !recovering);
     renderRoute();
   }
 

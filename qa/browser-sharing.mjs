@@ -32,7 +32,7 @@ async function captureWorkspace(tab) {
 export async function checkSharing({ sender, receiver, temp, waitFor }) {
   const wait = (tab, label, expression) => waitFor(label, () => tab.evaluate(expression));
   const fill = (tab, id, value) => tab.evaluate(
-    'document.getElementById(' + JSON.stringify(id) + ').value = ' + JSON.stringify(value));
+    '(() => { const field = document.getElementById(' + JSON.stringify(id) + '); field.value = ' + JSON.stringify(value) + '; field.dispatchEvent(new Event("input", { bubbles:true })); })()');
 
   await sender.click('.settings-trigger');
   await fill(sender, 'nickname', '   ');
@@ -66,6 +66,13 @@ export async function checkSharing({ sender, receiver, temp, waitFor }) {
   await sender.click('#send-text');
   await wait(receiver, 'explicit safe link', "document.querySelector('#received-text a')?.href === " + JSON.stringify(longLink));
 
+  assert.ok(await sender.evaluate("document.querySelector('#send-text').disabled"));
+  assert.ok(await receiver.evaluate("document.querySelector('#received-text article:last-child strong').classList.contains('sr-only')"));
+  await receiver.evaluate("document.querySelector('#received-text').scrollTop = 0; document.querySelector('#received-text').dispatchEvent(new Event('scroll'))");
+  await fill(sender, 'share-text', 'Another message while reading');
+  await sender.click('#send-text');
+  await wait(receiver, 'unread message while reading history', "!document.querySelector('#new-messages').hidden && document.querySelector('#received-text').scrollTop < 10");
+  await receiver.click('#new-messages');
   await sender.click('#tab-files');
   await receiver.click('#tab-files');
   await receiver.click('#request-file');
@@ -102,7 +109,7 @@ export async function checkSharing({ sender, receiver, temp, waitFor }) {
 
   for (const tab of [sender, receiver]) {
 
-    for (const width of [320, 360, 375, 390, 430, 768, 1280]) {
+    for (const width of [320, 360, 375, 390, 414, 430, 768, 1280]) {
       await tab.command('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width < 600 });
       for (const name of ['messages', 'activity', 'files']) {
         await tab.click('#tab-' + name);
@@ -122,10 +129,14 @@ export async function checkSharing({ sender, receiver, temp, waitFor }) {
     await sender.command('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
     await sender.click('#tab-messages');
     await sender.click('#share-text');
+    if (width === 390 && process.env.SLIPSTREAM_SCREENSHOTS) {
+      const { data } = await sender.command('Page.captureScreenshot', { format: 'png' });
+      await writeFile(path.join(process.env.SLIPSTREAM_SCREENSHOTS, 'mobile', 'keyboard.png'), Buffer.from(data, 'base64'));
+    }
     assert.ok(await sender.evaluate(`(() => {
       const send = document.querySelector('#send-text').getBoundingClientRect();
       const field = document.querySelector('#share-text').getBoundingClientRect();
-      return send.bottom <= innerHeight + 1 && field.top >= -1 && send.top >= field.bottom &&
+      return send.bottom <= innerHeight + 1 && field.top >= -1 && send.left >= field.right - 1 &&
         document.querySelector('.workspace-rail').getBoundingClientRect().left >= send.right;
     })()`), 'composer reachable at ' + width + ' x ' + height);
   }

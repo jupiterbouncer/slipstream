@@ -4,6 +4,27 @@ function setupTextSharing(byId, getPeer, getName, record) {
   const log = byId('received-text');
   const form = byId('share-panel');
 
+  const newest = byId('new-messages');
+  const send = byId('send-text');
+  let available = false;
+  let following = true;
+  function bottom() {
+    log.scrollTop = log.scrollHeight;
+    following = true;
+    newest.hidden = true;
+  }
+  log.onscroll = () => {
+    if (byId('view-messages').hidden) return;
+    following = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+    if (following) newest.hidden = true;
+  };
+  newest.onclick = bottom;
+  function updateInput() {
+    send.disabled = !available || !input.value.trim();
+    input.style.height = 'auto';
+    if (input.scrollHeight) input.style.height = Math.min(input.scrollHeight + 2, 112) + 'px';
+  }
+  input.oninput = updateInput;
   let feedbackTimer;
   function notice(message, temporary = false) {
     clearTimeout(feedbackTimer);
@@ -23,7 +44,11 @@ function setupTextSharing(byId, getPeer, getName, record) {
     time.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     time.title = now.toLocaleString();
     const meta = document.createElement('header');
-    meta.append(author, time);
+    const previous = log.lastElementChild;
+    const grouped = previous?.classList.contains(person)
+      && now - Date.parse(previous.querySelector('time').dateTime) < 120000;
+    if (grouped) author.classList.add('sr-only');
+    meta.append(author);
     const pre = document.createElement('pre');
     const url = AppMessages.link(text);
     if (url) {
@@ -48,10 +73,15 @@ function setupTextSharing(byId, getPeer, getName, record) {
         if (copy.isConnected) notice('Select the message and copy manually.');
       }
     };
-    article.append(copy);
+    const actions = document.createElement('div');
+    actions.className = 'message-actions';
+    actions.append(time, copy);
+    article.append(actions);
     byId('chat-empty').hidden = true;
     log.append(article);
-    log.scrollTop = log.scrollHeight;
+    if (person === 'local' || following) {
+      if (!byId('view-messages').hidden) bottom();
+    } else newest.hidden = false;
     record(url ? 'shared a link' : 'sent a message', person);
     if (person === 'peer' && byId('view-messages').hidden) byId('tab-messages').classList.add('unread');
   }
@@ -60,7 +90,7 @@ function setupTextSharing(byId, getPeer, getName, record) {
     const peer = getPeer();
     try {
       const text = await navigator.clipboard.readText();
-      if (peer === getPeer()) input.value = text;
+      if (peer === getPeer()) { input.value = text; updateInput(); }
     } catch {
       if (peer === getPeer()) notice('Paste directly into the text field.');
     }
@@ -76,7 +106,8 @@ function setupTextSharing(byId, getPeer, getName, record) {
     }
     append(text, 'local');
     input.value = '';
-    notice('Sent', true);
+    updateInput();
+    notice('');
     input.focus();
   };
   input.onkeydown = event => {
@@ -97,10 +128,19 @@ function setupTextSharing(byId, getPeer, getName, record) {
   input.addEventListener('blur', () => form.parentElement.style.removeProperty('--chat-viewport'));
 
   return {
+    setAvailable(open) {
+      available = open;
+      byId('paste-text').disabled = !open;
+      updateInput();
+    },
+    shown() { if (following) bottom(); updateInput(); },
     receive(text) { append(text, 'peer'); },
     clear() {
       clearTimeout(feedbackTimer);
       input.value = feedback.textContent = '';
+      following = true;
+      newest.hidden = true;
+      updateInput();
       log.replaceChildren();
       byId('chat-empty').hidden = false;
       byId('tab-messages').classList.remove('unread');
