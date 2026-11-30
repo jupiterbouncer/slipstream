@@ -29,6 +29,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const byId = id => document.getElementById(id);
+  const release = JSON.parse(byId('release-info').textContent);
+  byId('release-label').textContent = release.version + ' · ' + (release.commit?.slice(0, 12) || 'Development copy');
   const viewer = createPreviewDialog(byId('file-viewer'));
   const textSharing = setupTextSharing(byId, () => state.peer, participantName, recordActivity);
   const verifiedFiles = byId('verified-files');
@@ -279,7 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
       status.textContent = 'Start a pairing attempt first, then download its report here.';
       return;
     }
-    const blob = new Blob([JSON.stringify({ build: 'phase5', snapshot, entries }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ build: release.commit || 'development', release, snapshot, entries }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -328,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     next.classList.remove('unread');
     if (name === 'activity') renderSession();
-    if (name === 'messages') byId('received-text').scrollTop = byId('received-text').scrollHeight;
+    if (name === 'messages') textSharing.shown();
   }
   tabs.forEach((tab, index) => {
     tab.onclick = () => selectView(tab.id.slice(4));
@@ -366,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
     headerStatus.classList.toggle('connected', open && !recovering);
     headerStatus.classList.toggle('recovering', recovering);
     headerStatusText.textContent = recovering ? 'Reconnecting…' : open ? 'Connected' : 'Local Network';
-    byId('paste-text').disabled = byId('send-text').disabled = !open || recovering;
+    textSharing.setAvailable(open && !recovering);
     renderRoute();
   }
 
@@ -383,6 +385,7 @@ document.addEventListener('DOMContentLoaded', () => {
    */
   let pairingAttempt = 0;
   function resetApp() {
+    const ownsSession = state.role === 'host' || !!session;
     pairingAttempt++;
     for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
     clearSession();
@@ -433,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (state.code) {
-      void Api.deleteSession(state.code);
+      if (ownsSession) void Api.deleteSession(state.code);
       state.code = null;
     }
 

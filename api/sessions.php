@@ -244,11 +244,15 @@ if ($subResource === 'answer') {
             sendJson(400, ['error' => 'Invalid SDP answer payload. Must include sdp and type="answer".']);
         }
 
-        $stmt = $pdo->prepare('UPDATE sessions SET answer_sdp = :sdp WHERE code = :code');
-        $stmt->execute([
-            ':sdp' => json_encode(['type' => 'answer', 'sdp' => $answer['sdp']], JSON_UNESCAPED_SLASHES),
-            ':code' => $code,
-        ]);
+        // The first joiner owns the answer. A retry of its identical SDP is safe.
+        $payload = json_encode(['type' => 'answer', 'sdp' => $answer['sdp']], JSON_UNESCAPED_SLASHES);
+        $stmt = $pdo->prepare('UPDATE sessions SET answer_sdp = :sdp WHERE code = :code AND answer_sdp IS NULL AND expires_at > NOW()');
+        $stmt->execute([':sdp' => $payload, ':code' => $code]);
+        if (!$stmt->rowCount()) {
+            $current = getActiveSession($pdo, $code);
+            if (!$current) sendJson(404, ['error' => 'Pairing code expired.']);
+            if ($current['answer_sdp'] !== $payload) sendJson(409, ['error' => 'Another device already joined this session.']);
+        }
 
         sendJson(200, ['status' => 'ok']);
     }

@@ -1,5 +1,8 @@
 # Slipstream Phase 2 — Comprehensive QA Test Plan
 
+Historical phase material. Consult the [release acceptance register](release/ACCEPTANCE.md) for current build evidence and physical test instructions.
+
+
 **Document ID:** `QA-P2-PLAN-001`  
 **Author:** Person 5 (QA & Testing Lead)  
 **Branch:** `test/phase2-qa` &rarr; `feature/phase2-integration`  

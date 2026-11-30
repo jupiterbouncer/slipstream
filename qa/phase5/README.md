@@ -1,5 +1,8 @@
 # Phase 5 connectivity and mobile evidence
 
+Historical phase material. Consult the [release acceptance register](../release/ACCEPTANCE.md) for current build evidence and physical test instructions.
+
+
 ## Physical evidence available before this change
 
 The joiner's Phase 4 report from November 23 showed 9 local candidate POSTs acknowledged, 6 remote rows applied and 0 application failures. One accepted remote host candidate had an mDNS address. The sampled stats exposed remote IPv4 srflx and relay candidates. No sampled host/host pair appeared. A host/srflx pair sent up to 5 connectivity requests and received 0 responses. No sampled direct pair succeeded. The selected relay/srflx pair succeeded, the channel opened in 6.921 seconds, and the last selected RTT was 181 ms. The 42-second capture recorded no interruptions. Four 701 events involved TURN/TURNS over TCP.

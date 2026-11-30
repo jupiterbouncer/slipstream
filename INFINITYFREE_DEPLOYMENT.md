@@ -15,77 +15,37 @@ InfinityFree restricts file-sharing services and server-hosted chat scripts. Its
 
 ## Build and upload
 
-Run from the repository root with PHP CLI:
+From the candidate checkout with Git and PHP CLI, run:
 
 ```sh
 php deploy/package-infinityfree.php
+node qa/check-package.mjs "<printed htdocs path>"
 ```
 
-The command prints a fresh `build/infinityfree/<release>/htdocs` path. Each run copies an explicit list. The output should contain these files:
+When checking a previously built candidate from a later checkout, pass its full expected SHA as the second argument to check-package.mjs. The builder reads committed blobs from HEAD. The printed folder contains a complete upload: root HTML, release.json, both access-control files, PHP configuration loader, both API modules, and a commit-named assets directory containing CSS, favicon, all browser modules, QR encoder/decoder and licenses. The embedded version, full commit, reproducible UTC build date (commit time) and diagnostic schema also appear in exported reports. Rebuilding the same commit produces the same deliverable contents in a fresh folder.
 
-```text
-htdocs/
-  .htaccess
-  index.html
-  slipstream-favicon.svg
-  css/style.css
-  js/
-    api.js
-    webrtc.js
-    transfer-protocol.js
-    file-sender.js
-    file-receiver.js
-    application-messages.js
-    session.js
-    file-queue.js
-    file-viewer.js
-    file-requests.js
-    share-text.js
-    app.js
-    ui-motion.js
-    vendor/qrcode.min.js
-  api/
-    db.php
-    sessions.php
-  config/
-    .htaccess
-    config.php
-```
+1. Confirm permitted use as above. Choose a quiet period. Privately back up the current document root and database. Record the current release.json, or record that the old deployment has no such identifier. Preserve the installed `js/turn-config.js` and `config/config.local.php` (or legacy `config/local.php`).
+2. In the domain's File Manager enable hidden files. Upload the **contents** of the generated htdocs into the matching domain root. Send the new `assets/<full SHA>/` directory first, then the PHP modules, config loader and .htaccess files. Upload release.json, then **index.html last**. Keep the previous asset directory for open sessions and rollback. The package omits the installed relay and database overrides, tests, Git history, SQL and local router.
+3. On a first installation only, copy the sibling `turn-config.example.js` into the hosted `htdocs/js/turn-config.js`; create the js directory if needed. Configure the credential-scoped key on the normal origin. The empty template is appropriate for an isolated STUN-only origin. Configure the private database override as above. An update uses the existing two installed configurations.
+4. Open the HTTPS site normally in a new tab and allow the normal browser challenge. Open Diagnostics from Help or Settings. Compare its short SHA, the exported report's full commit, and the public `/release.json` to the built package. In the Network panel verify the stylesheet, scanner decoder (open scanner), QR encoder and controller are loaded from `assets/<same SHA>/`. Ensure the API returns JSON or the expected 204 and config files return 403. Run a verified small transfer. If the provider serves HTML in place of JSON, first establish a normal browser session and verify the document root/rewrite rules.
+5. For rollback restore the previous public backend, access rules, release.json and index.html from the same backup, HTML last. For a pre-versioned deployment restore its matching frontend too and remove the new release.json if none existed. Preserve the private DB and installed TURN configurations. Confirm the original identifier or backed-up assets, pair again, and verify a small download.
 
-1. In the client area’s **Domains**, locate the document root for **slipstream.gt.tc**. Use that domain’s `htdocs`. An account with multiple sites may show a domain-specific parent directory.
-2. Using File Manager over HTTPS or an FTP client with the panel’s FTP settings and explicit TLS where available, upload the **contents** of the generated `htdocs` into that document root. Enable hidden-file display so both `.htaccess` files transfer. Keep SQL, QA, local router, private backups and deployment tools off the site.
-3. For an update, privately back up the current site and database first. Preserve the hosted private override, replace the public files as one release during a quiet period, and compare the uploaded manifest with the list above. Remove only confirmed obsolete public assets. A provider welcome `index.php` or old `index.html` can mask the app. Identify it before replacing it. Keep the previous public release offline for rollback.
-4. Use the panel’s free SSL certificate workflow for `slipstream.gt.tc`. Complete the indicated DNS validation if requested, issue and install the certificate, then open the **HTTPS** URL in a normal browser. Check the certificate hostname, expiry, and DevTools for mixed content. Set the panel’s HTTPS redirect if available after confirming HTTPS works. Distribute the HTTPS address so QR links inherit it.
-5. Before setting credentials, visit `/config/config.php` and verify a denial (403 or the host’s forbidden page). Confirm `/sessions` produces an application response from PHP in the browser’s Network panel rather than PHP source. Then upload the hosted private override, and check that `/config/config.local.php` is also denied. If configuration is accessible or PHP source is served, take the site offline and rotate any exposed credentials.
+## Local packaged checks
 
-## Local checks
-
-Use the PHP/MySQL instructions in the README for local credentials and schema setup. Run:
+Run the unit suite with Node 22+ and import database/schema.sql into a disposable local MySQL instance. Copy the printed htdocs to a temporary test folder. Put the empty sibling TURN template at js/turn-config.js there. Supply local-only DB environment variables or a private config override. Keep the actual upload directory free of those local changes. Run these from the checkout in separate terminals:
 
 ```sh
-node --test qa/transfer.test.cjs qa/signaling-poll.test.cjs
-php deploy/package-infinityfree.php
-php -S 127.0.0.1:8000 router.php
+php -S 127.0.0.1:8137 -t "<temporary htdocs>" router.php
+node qa/api-pairing.mjs
+node qa/browser-recovery.mjs --stun-only --large-files
+node qa/browser-recovery.mjs --soak
 ```
 
-Open `http://localhost:8000` in two browser profiles. Use local Apache with `mod_rewrite`, `AllowOverride All` and a disposable database to test the generated document root and access rules. PHP’s development router does not interpret Apache configuration. Use `php -l <file.php>` and `node --check <file.js>` for syntax checks. Node is only a local test tool.
-
-## Public acceptance on two real devices
-
-Use the browser on each device and the system camera for QR scanning. Start on the same non-isolated Wi-Fi. Record the date, browser versions, network, file size, both SHA-256 values and result.
-
-1. Open `https://slipstream.gt.tc` on both devices. Let the host’s normal browser challenge complete with JavaScript and cookies enabled. Check `window.isSecureContext` and `crypto.subtle` in DevTools where available.
-2. Check the Network panel for the favicon, CSS, QR library and every listed JavaScript file. Verify successful status and the expected content type.
-3. Click **Send a file**. Confirm `POST /sessions` returns **201** with a code and expiry. On the second device scan the QR link or enter the code. Repeat with the other joining method.
-4. Confirm the offer, answer and ICE requests use the same HTTPS origin. Pending SDP returns **204**. Both browsers should reach the connected screen, exchange a test chat message, and stop signaling polls.
-5. Select a known file larger than 16 KiB. Verify the receiver’s name and size preview, accept, and watch receiver-confirmed progress. Confirm the download appears after verification and both browsers report completion.
-6. Download the file and compare its SHA-256 with the original. Use `Get-FileHash -Algorithm SHA256` in PowerShell or `shasum -a 256` on macOS. Repeat with an empty file and another transfer in the same session.
-7. Decline one offer, then cancel a multi-chunk transfer. Check both final states and that no partial download appears.
-8. Disconnect or return home. Confirm **204** for `POST /sessions/{code}/delete` with JSON body `{}`; the old code should then be unavailable. Separately leave an unpaired code for ten minutes and confirm it expires. Expired records are reclaimed by subsequent API requests.
+Use a fresh database or allow the rate-limit window to clear between repeated suites. The PHP development server does not exercise Apache's access directives. Verify those through the authorized hosting account. [Physical test procedure](qa/release/OWNER.md)
 
 ## Resource limits, security and troubleshooting
 
-- A normal poll waits 2.5 seconds **after the previous asynchronous poll finishes**. Set `SIGNALING_POLL_MS` in `js/webrtc.js` to adjust the deployment default. Transient failures double the delay up to 30 seconds and polling stops after five consecutive failures. A terminal response such as an expired code or rate limit stops the loop immediately. Open/closed connections cancel pending polls. A chosen interval provides no guarantee about host limits. Check the account’s PHP/CPU, hits and database usage during actual pairing.
+- A normal poll waits 2.5 seconds **after the previous asynchronous poll finishes**. Set `SIGNALING_POLL_MS` in `js/webrtc.js` to adjust the deployment default. Transient failures double the delay up to 30 seconds and polling stops after five consecutive failures. A terminal response such as an expired code or rate limit stops the loop immediately. A closed peer cancels pending polls. An open channel allows the bounded post-open candidate exchange described in TURN_SETUP.md. A chosen interval provides no guarantee about host limits. Check the account’s PHP/CPU, hits and database usage during actual pairing.
 - Session expiry is enforced on reads. Records are also deleted on explicit exit or lazily on later requests. Abrupt tab closure can leave a row until the next cleanup. Free hosting disables cron and automated background requests. [Provider cron policy](https://forum.infinityfree.com/t/cron-job-feature-is-now-disabled/80495/)
 - A short pairing code is a temporary shared secret. Anyone who knows it can signal or clean up the session. Rate limits reduce guessing and creation bursts, but users behind one shared address may reach the same limit. A code alone does not authenticate a person. Share it privately.
 - An HTML response or 403 from a hosted API client can be the provider’s browser challenge. Reopen the site normally. Keep the frontend and API on the same origin. External REST clients, webhooks and automated monitoring are unsuitable for this hosted acceptance test. [Provider browser-security guidance](https://forum.infinityfree.com/t/why-isnt-api-access-working-on-my-website/115198)

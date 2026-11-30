@@ -26,9 +26,7 @@ The frontend calls `https://<domain>/api/v1/turn/credentials?apiKey=...` and val
 
 ## Hosting and quota
 
-Run `php deploy/package-infinityfree.php` for a fresh upload folder. It includes `turn.js` and `turn-config.js`. Preserve or re-enter the deployed credential configuration when updating from an empty template. Upload the contents to the existing domain document root and retain the deployed MySQL override.
-
-As checked on 23 November 2026, Open Relay advertises 20 GB of free TURN usage per month. Confirm the actual allocation and expiration in your account. Free quota exhaustion, provider outages, blocked external requests and blocked relay traffic can prevent relaying. This project does not purchase additional capacity or upgrade plans. [Open Relay terms and advertised offering](https://www.metered.ca/tools/openrelay/)
+The generated package preserves the installed relay configuration and private database override. For a fresh installation the empty public TURN template sits beside the upload directory. Confirm your account quota and credential scope before physical relay testing. [Deployment and rollback](INFINITYFREE_DEPLOYMENT.md)
 
 Relayed files and messages use internet bandwidth and pass through a third-party server as DTLS-encrypted traffic. The provider can observe connection metadata and volume. PHP/MySQL continues to hold temporary signaling information. SHA-256 verification and completion acknowledgments run in the browsers for both transport paths.
 
@@ -60,36 +58,13 @@ node qa/browser-recovery.mjs http://127.0.0.1:8137 --soak
 
 The browser command requires Chrome and a disposable local PHP/MySQL deployment at `http://127.0.0.1:8137`. The optional soak run records the selected pair before and after five idle minutes between sharing operations. Unit tests use mocked provider responses and RTC statistics for direct/relay selection, request/body timeouts, cancellation, rejection and reconnection. Physical networks and live TURN require separate acceptance.
 
-## Physical-device acceptance
+## Physical-device acceptance and evidence
 
-Run every row with current browser versions and both devices awake. Record versions, network, role, TURN outcome, selected route, file size and downloaded SHA-256. Repeat sender/receiver roles for Safari.
+See the [release matrix](qa/release/ACCEPTANCE.md) and [owner procedure](qa/release/OWNER.md) for isolated STUN-only and normal tests. The Phase 5 host report supplied on 30 November selected a direct srflx/srflx route across iPhone Safari on cellular and HP Brave on school Wi-Fi. TURN candidates were available. Prior reports include both a relayed drop and a successful relay session. Results are per session and build.
 
-| Pair | Network | Check |
-|---|---|---|
-| Desktop Chrome ↔ laptop Chrome | Ordinary Wi-Fi | Pair, exchange chat, accept a file, verify download and completion ACK |
-| Desktop Chrome ↔ laptop Chrome | Known working third-device hotspot | Confirm direct transfer remains available with TURN configured |
-| iPhone Safari ↔ desktop Chrome | Ordinary Wi-Fi, cellular data off | Repeat both directions, chat and verified download |
-| iPhone Safari ↔ desktop Chrome | iPhone Personal Hotspot, laptop joined to iPhone | Repeat both directions and record route separately from third-device hotspot |
-| iPhone Safari ↔ desktop Brave | Ordinary Wi-Fi and hotspot | Repeat both directions and capture selected route |
-| Any pair that failed before | Hostel Wi-Fi | Enable credentials and confirm an actual selected `relay` pair when direct connectivity fails |
+## Reading a connection report
 
-1. Open the same build on both devices. Create a code on one and join on the other. Confirm the channel opens on both and exchange a chat message in each direction.
-2. Send a small file (e.g. 32 KiB), accept and download. Compare SHA-256 with the original (Windows: `Get-FileHash -Algorithm SHA256 <path>`). For Safari, save to Files and copy the download back independently for hashing. Confirm verified completion on both screens.
-3. Leave the same session idle for five minutes. Send a message, then transfer a larger file (e.g. 8 MiB, maximum 100 MiB). Compare downloaded bytes or hashes again. Observe the session for up to ten minutes and export Diagnostics on both ends before exiting.
-4. Between completed transfers, try a tab switch, background/foreground on iOS, screen lock/unlock and a brief Wi-Fi interruption, one at a time. Record the time of each action. After each, send another message and file if still connected. For a separate permanent-loss test, leave Wi-Fi off beyond 30 seconds after disconnection. An established workspace should return home with a notice and retain verified downloads. Restore Wi-Fi, pair again and finish with a normal end-session.
-5. For a relay-outage test on an isolated test network under your control, first confirm a selected relay, then briefly interrupt access to its endpoints between transfers. Record whether ICE recovered, changed routes or ended the session. Blocking credential discovery only tests setup. If controlled network access is unavailable, mark the outage test pending.
-
-For each run record device/browser versions, roles, network, build, pairing result, selected types at open and end, elapsed time, interruption times and outcomes, files attempted/completed, both hashes and final channel state. Include failed runs. A connected snapshot alone does not establish continuous uptime.
-
-On a disposable local test copy only, temporarily set `iceTransportPolicy` to `relay` to verify authenticated relay allocation and byte-identical delivery even if direct routes are available. Restore `all` immediately afterward and verify it before packaging. Record `relayed` in the selected-route report on both ends. There is no production relay-only switch.
-
-Repeat once with an invalid credential-scoped key and once with the provider request blocked. Pairing must proceed with STUN after a bounded wait, with a sanitized fallback reason. Success then depends on a usable direct network path.
-
-The supplied older reports include a relay session that disconnected and another with six accepted remote candidates, a selected relay pair, an open channel and nine 701 events. The latter snapshot was taken 144 seconds after pairing began; its event log covers about 43 seconds. The user also reported successful Safari/Windows sharing over TURN and direct laptop sharing on a third-device hotspot. All physical rows require acceptance on the Phase 4 build.
-
-## Reading a Phase 4 report
-
-The export retains `build`, `snapshot` and `entries`. `openedAt` and `timeToOpenMs` record the first data-channel open. `reliability` counts interruptions and recoveries and records the most recent 20 durations and outcomes. `ongoingSince` identifies a recovery in progress and a closed snapshot has a `reason`. No ICE restart is attempted.
+Versioned packages export build, release, snapshot and entries. The snapshot contains the role, openedAt, timeToOpenMs, current or final selected route, a bounded interruption history and final reason on closure. The last 50 terminal transfer summaries contain opaque IDs, direction, expected and received (sender-confirmed) bytes, duration, status, application-level verification and acknowledgment. An external hash comparison is recorded separately. The endpoint report omits file and message contents, filenames, raw SDP, addresses and credentials.
 
 `candidateExchange` counts local POST attempts (including retries), acknowledgments, remote signaling rows received (including duplicates stored by the server), and candidate types. `applied` counts successful browser applications, `applyFailures` counts failed calls, and `rejected` counts distinct candidates permanently skipped. A deferred candidate retains its cursor and bounded retries while later candidates can be tried in the same poll. An end-of-candidates marker waits for unresolved earlier candidates.
 
@@ -97,6 +72,4 @@ The export retains `build`, `snapshot` and `entries`. `openedAt` and `timeToOpen
 
 `gatheringErrors` groups events by code, service, transport parameter, configured server slot (one-based) and browser message category. Counts and first/last timestamps survive event-log rotation. Up to 32 groups are retained. The configuration slot identifies a server entry without exposing its address; some entries contain multiple URLs. An unmatched URL has a null slot. Code 701 indicates an ICE server could not be reached from any local host candidate for that gathering operation. Other servers or routes can still work. Correlate the error times with open, selected-pair and recovery evidence; neither the old logs nor an error count identifies a faulty router or TURN allocation. [WebRTC gathering errors](https://www.w3.org/TR/webrtc/#rtcpeerconnectioniceerrorevent)
 
-## Release and rollback
-
-For a Phase 5 release, back up the matching HTML, stylesheet, application controller, text-sharing and WebRTC scripts. Upload the reviewed assets first and HTML last. For an older site, use the complete matching frontend from the package so the redesigned workspace and QR dependencies load together. Preserve the installed TURN configuration and MySQL override. Reload both devices in fresh sessions and confirm the report says `phase5`. Roll back using the matching backed-up frontend and pair again.
+See the [deployment guide](INFINITYFREE_DEPLOYMENT.md) for package identification and rollback.

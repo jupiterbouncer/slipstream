@@ -1,7 +1,7 @@
-import { checkSharing } from './browser-sharing.mjs';
+import { capture, checkSharing } from './browser-sharing.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -163,6 +163,7 @@ try {
   await sender.command('Page.navigate', { url: origin });
   console.log('Sender navigation complete');
   await waitFor('sender UI', () => sender.evaluate("document.readyState === 'complete' && typeof Api === 'object'"));
+  await capture(sender, 'home');
   // Expire a real test session while its host is waiting.
   await sender.click('#btn-start-send');
   const codeOf = tab => waitFor('pairing code', async () => {
@@ -170,6 +171,13 @@ try {
     return /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code) && code;
   });
   const replaced = await codeOf(sender);
+  await capture(sender, 'pairing');
+  await sender.evaluate("Object.defineProperty(navigator.clipboard, 'writeText', { configurable:true, value: async text => { window.testClipboard = text; } })");
+  await sender.click('#copy-code');
+  assert.equal(await sender.evaluate('testClipboard'), replaced);
+  await sender.click('#copy-link');
+  assert.equal(new URL(await sender.evaluate('testClipboard')).searchParams.get('join'), replaced);
+  await sender.evaluate('delete navigator.clipboard.writeText');
   await sender.click('#new-code');
   await waitFor('regenerated code', () => sender.evaluate("document.querySelector('#new-code').disabled === false && document.querySelector('#host-code-text').textContent !== " + JSON.stringify(replaced)));
   const first = await codeOf(sender);
@@ -186,12 +194,17 @@ try {
   await waitFor('receiver app',()=>receiver.evaluate("document.readyState === 'complete' && typeof Api === 'object'"));
   await receiver.evaluate("window.realAnswer = Api.sendAnswer; Api.sendAnswer = async () => { throw Object.assign(new Error('Injected rejection'), {status:403}); }");
   await receiver.click('#btn-start-receive');
+  await capture(receiver, 'join');
   await receiver.evaluate("document.querySelector('#join-code-input').value="+JSON.stringify(second));
   await receiver.click('#btn-submit-join');
   await failure(receiver);
   await receiver.click('#retry-pairing');
   assert.ok(await receiver.evaluate("!!document.querySelector('#screen-join.active') && !document.querySelector('#join-code-input').value"));
-  assert.ok(await gated(receiver)); await failure(sender);
+  assert.ok(await gated(receiver));
+  // An unsuccessful joiner must leave the host available for the next device.
+  assert.equal(await sender.evaluate("Api.getSession(" + JSON.stringify(second) + ").then(s => s.code)"), second);
+  await sender.evaluate("Api.deleteSession(" + JSON.stringify(second) + ")");
+  await failure(sender);
   await sender.evaluate("window.postAttempts=0;const sendCandidate=Api.sendIceCandidate;Api.sendIceCandidate=(...args)=>{if(++postAttempts===1) return Promise.reject(Object.assign(new Error('Injected transient error'),{status:503}));return sendCandidate(...args)}");
   await sender.click('#retry-pairing');
   console.log('Both roles recovered from pre-open failures with chat gated.');
@@ -204,10 +217,10 @@ try {
     await waitFor('open data channel', () => browser.evaluate("!!document.querySelector('#screen-connected.active')"));
   assert.ok(await sender.evaluate('postAttempts>=2'));
   for (const tab of [sender, receiver]) await tab.click('#tab-messages');
-  await sender.evaluate("document.querySelector('#share-text').value='recovered chat'; document.querySelector('#send-text').click()");
+  await sender.evaluate("document.querySelector('#share-text').value='recovered chat';document.querySelector('#share-text').dispatchEvent(new Event('input')); document.querySelector('#send-text').click()");
   await waitFor('chat delivery',()=>receiver.evaluate("document.querySelector('#received-text').textContent.includes('recovered chat')"));
   await receiver.click('#share-text');
-  await receiver.evaluate("document.querySelector('#share-text').value='receiver reply'");
+  await receiver.evaluate("document.querySelector('#share-text').value='receiver reply';document.querySelector('#share-text').dispatchEvent(new Event('input'))");
   await receiver.click('#send-text');
   await waitFor('receiver reply',()=>sender.evaluate("document.querySelector('#received-text').textContent.includes('receiver reply')"));
   await receiver.evaluate(`window.receivedProgress=[];const originalChunk=SlipstreamFileReceiver.prototype.handleBinaryChunk;
@@ -218,7 +231,8 @@ try {
     };`);
   console.log('Transient ICE POST recovery and bidirectional chat passed.');
   await sender.click('#tab-files');
-  const name = 'slipstream-test.bin', original = randomBytes(1024 * 1024 + 1);
+  const name = 'slipstream-test.bin', original = Buffer.alloc(1024 * 1024 + 1);
+  for (let i = 0; i < original.length; i++) original[i] = i % 251;
   const fixture = path.join(temp, name);
   await writeFile(fixture, original);
   await sender.selectFiles('#file-input', [fixture]);
@@ -226,15 +240,24 @@ try {
   await sender.click('#btn-send-file');
   await waitFor('offer',()=>receiver.evaluate("!!document.querySelector('#btn-accept-transfer').getClientRects().length"));
   await receiver.click('#tab-messages');
-  await receiver.evaluate("document.querySelector('#share-text').value='chat during offer'");
+  await receiver.evaluate("document.querySelector('#share-text').value='chat during offer';document.querySelector('#share-text').dispatchEvent(new Event('input'))");
   await receiver.click('#send-text');
   await waitFor('chat during offer',()=>sender.evaluate("document.querySelector('#received-text').textContent.includes('chat during offer')"));
   await receiver.click('#tab-files');
+  await capture(receiver, 'offer');
+  if (process.env.SLIPSTREAM_SCREENSHOTS) {
+    await sender.evaluate("const readChunk = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = async function() { if (this.size <= 16384) await new Promise(r => setTimeout(r, 65)); return readChunk.call(this); }");
+  }
   await receiver.click('#btn-accept-transfer');
+  if (process.env.SLIPSTREAM_SCREENSHOTS) {
+    await waitFor('active transfer', () => receiver.evaluate("parseInt(document.querySelector('#transfer-percentage-text').textContent) > 0"));
+    await capture(receiver, 'transfer');
+    await sender.evaluate('Blob.prototype.arrayBuffer = readChunk');
+  }
   for (const browser of [receiver, sender])
     await waitFor('verified completion', () => browser.evaluate("!!document.querySelector('#transfer-state-pill.completed')"));
   assert.ok(await receiver.evaluate("receivedProgress.some(p=>parseInt(p.text)>0 && parseInt(p.text)<100) && receivedProgress.every(p=>p.text===p.variable)"));
-  for (const width of [320,360,375,390,430,768,1280]) {
+  for (const width of [320,360,375,390,414,430,768,1280]) {
     await receiver.command('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<600});
     for (const percent of [25,75]) {
       const dimensions=await receiver.evaluate(`(()=>{
@@ -273,10 +296,10 @@ try {
     }
   }
   await receiver.click('#tab-messages');
-  await receiver.evaluate("document.querySelector('#transfer-trail-fill').style.setProperty('--trail-progress','100%');document.querySelector('#share-text').value='chat after completion'");
+  await receiver.evaluate("document.querySelector('#transfer-trail-fill').style.setProperty('--trail-progress','100%');document.querySelector('#share-text').value='chat after completion';document.querySelector('#share-text').dispatchEvent(new Event('input'))");
   await receiver.click('#send-text');
   await waitFor('chat after completion',()=>sender.evaluate("document.querySelector('#received-text').textContent.includes('chat after completion')"));
-  console.log('Chat before/during offers and after completion; actual receiver progress and seven viewport layouts passed.');
+  console.log('Chat before/during offers and after completion; actual receiver progress and responsive layouts passed.');
   await receiver.click('#tab-files');
   await receiver.click('#btn-download-file');
   const bytes = await waitFor('download', () => readFile(path.join(downloadPath, name)).catch(() => null));
@@ -305,6 +328,7 @@ try {
   await waitFor('second offer',()=>receiver.evaluate("!!document.querySelector('#btn-accept-transfer').getClientRects().length"));
   await receiver.evaluate("window.testPeer.close()");
   for (const tab of [sender, receiver]) await waitFor('home after channel close', () => tab.evaluate("!!document.querySelector('#screen-home.active') && !document.querySelector('#home-notice').hidden"));
+  await capture(receiver, 'disconnected');
   assert.equal(await receiver.evaluate("document.querySelectorAll('#saved-files li').length"), 3);
   assert.equal(await receiver.evaluate("document.querySelector('#saved-files a').href.startsWith('blob:')"), true);
   await receiver.click('#saved-files button');
@@ -316,7 +340,12 @@ try {
   const reportBytes = await waitFor('connection report download', () =>
     readFile(path.join(downloadPath, 'slipstream-connection.json')).catch(() => null));
   const report = JSON.parse(reportBytes);
-  assert.equal(report.build, 'phase5');
+  const packaged = await (await fetch(origin + '/release.json')).json();
+  assert.match(packaged.commit, /^[a-f0-9]{40}$/);
+  assert.equal(report.build, packaged.commit);
+  assert.deepEqual(report.release, packaged);
+  assert.ok(report.snapshot.transfers.some(t => t.status === 'completed' && t.acknowledgmentReceived && t.expectedBytes === original.length));
+  assert.ok(!reportBytes.toString().includes(name));
   assert.ok(report.snapshot.openedAt && report.snapshot.reason);
   assert.ok(report.snapshot.candidateExchange.receivedRows >= report.snapshot.applied);
   assert.equal(report.snapshot.channelOpen, false);
@@ -365,6 +394,7 @@ try {
   })()`);
   await replaceQR('https://example.org/?join=ABCDEF');
   await receiver.click('#btn-scan-qr');
+  await capture(receiver, 'scanner');
   await waitFor('unrelated QR', () => receiver.evaluate("document.querySelector('#scanner-status').textContent.includes('Unrecognized')"));
   await replaceQR(origin + '/?join=' + replaced);
   await waitFor('retired code', () => receiver.evaluate("document.querySelector('#join-error-msg').textContent.includes('expired')"));
@@ -382,9 +412,31 @@ try {
   await receiver.evaluate("document.querySelector('#join-code-input').value=" + JSON.stringify(manualCode));
   await receiver.click('#btn-submit-join');
   await waitFor('manual pairing', () => receiver.evaluate("!!document.querySelector('#screen-connected.active')"));
+  if (process.argv.includes('--large-files')) {
+    for (const size of [10, 50, 100]) {
+      const name = 'boundary-' + size + '.bin';
+      const bytes = Buffer.alloc(size * 1024 ** 2);
+      for (let offset = 0; offset < bytes.length; offset++) bytes[offset] = offset % 251;
+      const expected = createHash('sha256').update(bytes).digest('hex');
+      const file = path.join(temp, name);
+      await writeFile(file, bytes);
+      if (size !== 10) await sender.click('#btn-send-another');
+      await sender.selectFiles('#file-input', [file]);
+      await sender.click('#btn-send-file');
+      await receiver.click('#btn-accept-transfer');
+      await waitFor(name + ' verified', () => receiver.evaluate("document.querySelector('#verified-files li:last-child')?.textContent.includes(" + JSON.stringify(name) + ")"));
+      await receiver.click('#verified-files li:last-child a');
+      const received = await waitFor(name + ' downloaded', () => readFile(path.join(downloadPath, name)).catch(() => null));
+      assert.equal(received.length, bytes.length);
+      assert.equal(createHash('sha256').update(received).digest('hex'), expected);
+      await waitFor(name + ' acknowledged', () => sender.evaluate("!!document.querySelector('#transfer-state-pill.completed')"));
+      console.log(size + ' MiB browser download verified', expected);
+    }
+  }
   // Drive the native state-change listener while leaving the real RTCDataChannel open.
   await receiver.evaluate("Object.defineProperty(testPeer, 'iceConnectionState', {configurable:true, value:'disconnected'}); testPeer.dispatchEvent(new Event('iceconnectionstatechange'))");
   assert.ok(await receiver.evaluate("!!document.querySelector('#screen-connected.active') && document.querySelector('#header-status').classList.contains('recovering')"));
+  await capture(receiver, 'recovering');
   await receiver.evaluate("delete testPeer.iceConnectionState;testPeer.dispatchEvent(new Event('iceconnectionstatechange'))");
   assert.ok(await receiver.evaluate("document.querySelector('#header-status-text').textContent === 'Connected'"));
   await receiver.evaluate("Object.defineProperty(testPeer, 'iceConnectionState', {configurable:true, value:'disconnected'}); testPeer.dispatchEvent(new Event('iceconnectionstatechange'))");

@@ -1,5 +1,8 @@
 # Phase 2 transfer integration
 
+Historical phase material. Consult the [release acceptance register](release/ACCEPTANCE.md) for current build evidence and physical test instructions.
+
+
 The starting revision was `staging` at `0fbbb39`. Pairing, SDP/ICE exchange and the ordered data channel worked. Both browsers then threw constructor errors in the channel-open callbacks.
 
 | Starting behavior | Repair |
