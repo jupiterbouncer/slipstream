@@ -333,7 +333,12 @@ try {
   const reportBytes = await waitFor('connection report download', () =>
     readFile(path.join(downloadPath, 'slipstream-connection.json')).catch(() => null));
   const report = JSON.parse(reportBytes);
-  assert.equal(report.build, 'phase5');
+  const packaged = await (await fetch(origin + '/release.json')).json();
+  assert.match(packaged.commit, /^[a-f0-9]{40}$/);
+  assert.equal(report.build, packaged.commit);
+  assert.deepEqual(report.release, packaged);
+  assert.ok(report.snapshot.transfers.some(t => t.status === 'completed' && t.acknowledgmentReceived && t.expectedBytes === original.length));
+  assert.ok(!reportBytes.toString().includes(name));
   assert.ok(report.snapshot.openedAt && report.snapshot.reason);
   assert.ok(report.snapshot.candidateExchange.receivedRows >= report.snapshot.applied);
   assert.equal(report.snapshot.channelOpen, false);

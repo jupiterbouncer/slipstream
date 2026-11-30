@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="slipstream-favicon.svg">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=phase5">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <!-- Ambient background pattern -->
@@ -484,6 +484,7 @@
       <div class="modal-card">
         <button type="button" class="modal-close" data-close-modal aria-label="Close dialog">&times;</button>
         <h2 id="modal-help-title">Connection Diagnostics & Help</h2>
+        <small id="release-label"></small>
         <div class="modal-content" style="margin-top: 1rem;">
           <h3>Why is my file still waiting?</h3>
           <p>Each file needs a separate acceptance. The next offer follows verification, rejection or cancellation. After a failure, review the pending queue and select Send queue to retry the remaining files.</p>
@@ -522,22 +523,23 @@
   <div class="ui-toast" id="ui-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <!-- Scripts: Vendor QR, API client, WebRTC manager, Phase 2 engines, App logic (§7.4) -->
-  <script src="js/vendor/qrcode.min.js?v=1.0.0"></script>
-  <script src="js/api.js?v=stability2"></script>
+  <script id="release-info" type="application/json">{"version":"1.0.0-rc.1","commit":null,"buildDate":null,"diagnosticSchema":2}</script>
+  <script src="js/vendor/qrcode.min.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/application-messages.js"></script>
-  <script src="js/session.js?v=workspace1"></script>
-  <script src="js/turn-config.js?v=connectivity1"></script>
-  <script src="js/turn.js?v=connectivity1"></script>
-  <script src="js/webrtc.js?v=phase5"></script>
+  <script src="js/session.js"></script>
+  <script src="js/turn-config.js"></script>
+  <script src="js/turn.js"></script>
+  <script src="js/webrtc.js"></script>
   <script src="js/transfer-protocol.js"></script>
   <script src="js/file-sender.js"></script>
   <script src="js/file-receiver.js"></script>
   <script src="js/file-requests.js"></script>
   <script src="js/file-queue.js"></script>
   <script src="js/file-viewer.js"></script>
-  <script src="js/share-text.js?v=phase5"></script>
+  <script src="js/share-text.js"></script>
   <script src="js/scanner.js"></script>
-  <script src="js/app.js?v=phase5"></script>
-  <script src="js/ui-motion.js?v=workspace1"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ui-motion.js"></script>
 </body>
 </html>

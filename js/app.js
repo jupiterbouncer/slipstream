@@ -29,6 +29,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const byId = id => document.getElementById(id);
+  const release = JSON.parse(byId('release-info').textContent);
+  byId('release-label').textContent = release.version + ' · ' + (release.commit?.slice(0, 12) || 'Development copy');
   const viewer = createPreviewDialog(byId('file-viewer'));
   const textSharing = setupTextSharing(byId, () => state.peer, participantName, recordActivity);
   const verifiedFiles = byId('verified-files');
@@ -279,7 +281,7 @@ document.addEventListener('DOMContentLoaded', () => {
       status.textContent = 'Start a pairing attempt first, then download its report here.';
       return;
     }
-    const blob = new Blob([JSON.stringify({ build: 'phase5', snapshot, entries }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ build: release.commit || 'development', release, snapshot, entries }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
