@@ -48,7 +48,7 @@ function fixture(options = {}) {
     onComplete: result => completed[side].push(result), onError: error => errors.push(error.message),
   });
   const sender = new SlipstreamFileSender({ ...callbacks(0), timeoutMs: options.timeoutMs ?? 5000 });
-  const receiver = new SlipstreamFileReceiver({ ...callbacks(1), maxFileSize: options.maxFileSize });
+  const receiver = new SlipstreamFileReceiver({ ...callbacks(1), timeoutMs: options.timeoutMs ?? 5000, maxFileSize: options.maxFileSize });
   peers[0].onControlMessage = m => sender.handleControlMessage(m);
   peers[1].onControlMessage = m => receiver.handleControlMessage(m);
   peers[1].onBinaryMessage = b => receiver.handleBinaryChunk(b);
@@ -75,7 +75,7 @@ function file(size) {
   return new File([bytes], 'Résumé & notes.bin', { lastModified: 123 });
 }
 
-for (const size of [0, 1, 16383, 16384, 16385, 3 * 1024 * 1024 + 7]) {
+for (const size of [0, 1, 16383, 16384, 16385, 1024 * 1024, 3 * 1024 * 1024 + 7, 10 * 1024 ** 2, 50 * 1024 ** 2, TransferProtocol.maxFileSize]) {
   test('verify and acknowledge ' + size + ' bytes', async () => {
     const f = fixture(), original = file(size);
     const { done } = await f.offer(original);
@@ -93,6 +93,16 @@ for (const size of [0, 1, 16383, 16384, 16385, 3 * 1024 * 1024 + 7]) {
     assert.equal(f.chunks.length, Math.ceil(size / 16384));
     assert.ok(f.chunks.every((n, i) => n === Math.min(16384, size - i * 16384)));
     if (size > 1024 * 1024) assert.ok(f.progress[0].length < f.chunks.length);
+    for (const [i, peer] of f.peers.entries()) {
+      const [outcome] = peer.snapshot().transfers;
+      assert.deepEqual(Object.keys(outcome).sort(), ['acknowledgmentReceived','durationMs','expectedBytes','id','receivedBytes','role','status','verified']);
+      assert.equal(outcome.status, 'completed');
+      assert.equal(outcome.receivedBytes, size);
+      assert.equal(outcome.expectedBytes, size);
+      assert.equal(outcome.verified, true);
+      assert.equal(outcome.acknowledgmentReceived, i === 0 ? true : null);
+      assert.ok(TransferProtocol.validId(outcome.id) && outcome.durationMs >= 0);
+    }
     assert.equal(f.errors.length, 0);
   });
 }
@@ -297,4 +307,29 @@ test('oversize, removal and failed starts leave remaining files reviewable', asy
   queue.remove(1);
   await queue.run();
   assert.deepEqual(queue.pending.map(file => file.size), [3]);
+});
+
+test('an open but stalled transfer fails on both endpoints', async () => {
+  const f = fixture({ timeoutMs: 80 });
+  const { done } = await f.offer(file(2 * 1024 ** 2));
+  f.receiver.accept();
+  await until(() => f.chunks.length >= 65);
+  const result = await Promise.race([done, new Promise(resolve => setTimeout(resolve, 250, {}))]);
+  try {
+    assert.equal(result.state, 'failed');
+    assert.equal(f.receiver.active, null);
+    assert.deepEqual(f.completed, [[], []]);
+  } finally { f.close(); }
+});
+
+test('a progressing transfer can exceed one inactivity interval', async () => {
+  const f = fixture({ timeoutMs: 120 });
+  const { done } = await f.offer(file(4 * 1024 ** 2));
+  const start = performance.now();
+  const drain = setInterval(f.drain, 65);
+  try {
+    f.receiver.accept();
+    assert.equal((await done).state, 'completed');
+    assert.ok(performance.now() - start > 120);
+  } finally { clearInterval(drain); f.close(); }
 });

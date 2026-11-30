@@ -3,19 +3,31 @@ import path from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 // Optional review artifacts. Screens contain only the test session and synthetic files.
-async function captureWorkspace(tab, directory) {
-  await mkdir(directory, { recursive: true });
-  await tab.command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+export async function capture(tab, screen) {
+  const directory = process.env.SLIPSTREAM_SCREENSHOTS;
+  if (!directory) return;
+  const previous = await tab.evaluate('({ width: innerWidth, height: innerHeight, y: scrollY })');
+  for (const width of [390, 1280]) {
+    const layout = width === 390 ? 'mobile' : 'desktop';
+    await mkdir(path.join(directory, layout), { recursive: true });
+    await tab.command('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: width === 390 });
+    await tab.evaluate('window.scrollTo(0, 0); new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))');
+    const { data } = await tab.command('Page.captureScreenshot', { format: 'png' });
+    await writeFile(path.join(directory, layout, screen + '.png'), Buffer.from(data, 'base64'));
+  }
+  await tab.command('Emulation.setDeviceMetricsOverride', { width: previous.width, height: previous.height, deviceScaleFactor: 1, mobile: previous.width < 600 });
+  await tab.evaluate('window.scrollTo(0,' + previous.y + ')');
+}
+
+async function captureWorkspace(tab) {
   for (const view of ['files', 'messages', 'activity', 'settings']) {
     await tab.click(view === 'settings' ? '.settings-trigger' : '#tab-' + view);
-    await tab.evaluate('window.scrollTo(0, 0); Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
-    const { data } = await tab.command('Page.captureScreenshot', { format: 'png' });
-    await writeFile(path.join(directory, view + '.png'), Buffer.from(data, 'base64'));
+    await tab.evaluate('Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})))');
+    await capture(tab, view);
   }
   await tab.click('#modal-settings [data-close-modal]');
   await tab.click('#tab-files');
 }
-
 // Runs after the first verified download, on the same local WebRTC connection.
 export async function checkSharing({ sender, receiver, temp, waitFor }) {
   const wait = (tab, label, expression) => waitFor(label, () => tab.evaluate(expression));
@@ -30,6 +42,7 @@ export async function checkSharing({ sender, receiver, temp, waitFor }) {
   await sender.click('#save-name');
   await wait(receiver, 'peer nickname', "document.querySelector('#peer-device-label').textContent === 'Study laptop'");
   assert.equal(await sender.evaluate("document.querySelector('#name-feedback').textContent"), 'Name updated');
+  await capture(sender, 'name-saved');
   await wait(sender, 'temporary name confirmation clears', "document.querySelector('#name-feedback').textContent === ''");
   await sender.click('#modal-settings [data-close-modal]');
   await sender.click('#tab-messages');
@@ -85,7 +98,7 @@ export async function checkSharing({ sender, receiver, temp, waitFor }) {
   await sender.click('#file-viewer button');
   await wait(sender, 'preview URL revoked', 'fetch(' + JSON.stringify(url) + ').then(() => false, () => true)');
 
-  if (process.env.SLIPSTREAM_SCREENSHOTS) await captureWorkspace(sender, process.env.SLIPSTREAM_SCREENSHOTS);
+  if (process.env.SLIPSTREAM_SCREENSHOTS) await captureWorkspace(sender);
 
   for (const tab of [sender, receiver]) {
 

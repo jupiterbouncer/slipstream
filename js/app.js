@@ -383,6 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
    */
   let pairingAttempt = 0;
   function resetApp() {
+    const ownsSession = state.role === 'host' || !!session;
     pairingAttempt++;
     for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
     clearSession();
@@ -433,7 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (state.code) {
-      void Api.deleteSession(state.code);
+      if (ownsSession) void Api.deleteSession(state.code);
       state.code = null;
     }
 

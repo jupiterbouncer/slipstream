@@ -1,4 +1,4 @@
-import { checkSharing } from './browser-sharing.mjs';
+import { capture, checkSharing } from './browser-sharing.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
@@ -163,6 +163,7 @@ try {
   await sender.command('Page.navigate', { url: origin });
   console.log('Sender navigation complete');
   await waitFor('sender UI', () => sender.evaluate("document.readyState === 'complete' && typeof Api === 'object'"));
+  await capture(sender, 'home');
   // Expire a real test session while its host is waiting.
   await sender.click('#btn-start-send');
   const codeOf = tab => waitFor('pairing code', async () => {
@@ -170,6 +171,7 @@ try {
     return /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/.test(code) && code;
   });
   const replaced = await codeOf(sender);
+  await capture(sender, 'pairing');
   await sender.click('#new-code');
   await waitFor('regenerated code', () => sender.evaluate("document.querySelector('#new-code').disabled === false && document.querySelector('#host-code-text').textContent !== " + JSON.stringify(replaced)));
   const first = await codeOf(sender);
@@ -186,12 +188,17 @@ try {
   await waitFor('receiver app',()=>receiver.evaluate("document.readyState === 'complete' && typeof Api === 'object'"));
   await receiver.evaluate("window.realAnswer = Api.sendAnswer; Api.sendAnswer = async () => { throw Object.assign(new Error('Injected rejection'), {status:403}); }");
   await receiver.click('#btn-start-receive');
+  await capture(receiver, 'join');
   await receiver.evaluate("document.querySelector('#join-code-input').value="+JSON.stringify(second));
   await receiver.click('#btn-submit-join');
   await failure(receiver);
   await receiver.click('#retry-pairing');
   assert.ok(await receiver.evaluate("!!document.querySelector('#screen-join.active') && !document.querySelector('#join-code-input').value"));
-  assert.ok(await gated(receiver)); await failure(sender);
+  assert.ok(await gated(receiver));
+  // An unsuccessful joiner must leave the host available for the next device.
+  assert.equal(await sender.evaluate("Api.getSession(" + JSON.stringify(second) + ").then(s => s.code)"), second);
+  await sender.evaluate("Api.deleteSession(" + JSON.stringify(second) + ")");
+  await failure(sender);
   await sender.evaluate("window.postAttempts=0;const sendCandidate=Api.sendIceCandidate;Api.sendIceCandidate=(...args)=>{if(++postAttempts===1) return Promise.reject(Object.assign(new Error('Injected transient error'),{status:503}));return sendCandidate(...args)}");
   await sender.click('#retry-pairing');
   console.log('Both roles recovered from pre-open failures with chat gated.');
@@ -230,7 +237,16 @@ try {
   await receiver.click('#send-text');
   await waitFor('chat during offer',()=>sender.evaluate("document.querySelector('#received-text').textContent.includes('chat during offer')"));
   await receiver.click('#tab-files');
+  await capture(receiver, 'offer');
+  if (process.env.SLIPSTREAM_SCREENSHOTS) {
+    await sender.evaluate("const readChunk = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = async function() { if (this.size <= 16384) await new Promise(r => setTimeout(r, 65)); return readChunk.call(this); }");
+  }
   await receiver.click('#btn-accept-transfer');
+  if (process.env.SLIPSTREAM_SCREENSHOTS) {
+    await waitFor('active transfer', () => receiver.evaluate("parseInt(document.querySelector('#transfer-percentage-text').textContent) > 0"));
+    await capture(receiver, 'transfer');
+    await sender.evaluate('Blob.prototype.arrayBuffer = readChunk');
+  }
   for (const browser of [receiver, sender])
     await waitFor('verified completion', () => browser.evaluate("!!document.querySelector('#transfer-state-pill.completed')"));
   assert.ok(await receiver.evaluate("receivedProgress.some(p=>parseInt(p.text)>0 && parseInt(p.text)<100) && receivedProgress.every(p=>p.text===p.variable)"));
@@ -305,6 +321,7 @@ try {
   await waitFor('second offer',()=>receiver.evaluate("!!document.querySelector('#btn-accept-transfer').getClientRects().length"));
   await receiver.evaluate("window.testPeer.close()");
   for (const tab of [sender, receiver]) await waitFor('home after channel close', () => tab.evaluate("!!document.querySelector('#screen-home.active') && !document.querySelector('#home-notice').hidden"));
+  await capture(receiver, 'disconnected');
   assert.equal(await receiver.evaluate("document.querySelectorAll('#saved-files li').length"), 3);
   assert.equal(await receiver.evaluate("document.querySelector('#saved-files a').href.startsWith('blob:')"), true);
   await receiver.click('#saved-files button');

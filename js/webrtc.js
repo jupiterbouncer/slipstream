@@ -42,6 +42,7 @@ class SlipstreamPeer {
     this.code = code;
     this.stage = 'Preparing connection';
     this.started = Date.now();
+    this.transferOutcomes = [];
     this.applied = 0;
     this.applyFailures = 0;
     this.candidateExchange = { postAttempts: 0, acknowledged: 0, receivedRows: 0,
@@ -566,8 +567,14 @@ class SlipstreamPeer {
     }
   }
 
+  recordTransfer(summary) {
+    this.transferOutcomes.push(summary);
+    if (this.transferOutcomes.length > 50) this.transferOutcomes.shift();
+  }
+
   snapshot() {
     return {
+      role: this.role, transfers: this.transferOutcomes,
       stage: this.stage, signaling: this.pc?.signalingState, gathering: this.pc?.iceGatheringState,
       ice: this.pc?.iceConnectionState, connection: this.pc?.connectionState,
       channel: this.dataChannel?.readyState || 'unavailable', channelOpen: this.isChannelOpen(),
