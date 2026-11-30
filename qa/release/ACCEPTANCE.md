@@ -41,12 +41,14 @@ The hosted frontend worked in normal Chrome. A command-line TLS client could not
 
 ### Candidate physical transfers on 30 November 2026
 
+Both devices used the same ordinary hostel Wi-Fi. The owner confirmed Windows Brave on the HP laptop, Safari on the iPhone and a successful QR-code join.
+
 | Direction | Endpoint evidence | Result |
 | --- | --- | --- |
 | Laptop → phone | Reports (5) and (6) have the same transfer ID. Selected pairs were srflx/relay and relay/srflx respectively. | PASS for application verification and sender acknowledgment. Both recorded exactly 180,688 bytes. |
-| Phone → laptop | Report (7) is a second session. The laptop selected relay/srflx. | PASS for receiver verification of 133,870 bytes. The phone sender's acknowledgment is unconfirmed. |
+| Phone → laptop | Report (7) is a second session. The laptop selected relay/srflx. | PASS for receiver verification of 133,870 bytes. The phone sender report is unavailable, so its receipt of the acknowledgment is unconfirmed. |
 
-All three snapshots identified the candidate and recorded zero interruptions. Network, browsers, QR use and independently calculated download hashes were not supplied for these runs. The specific matrix rows below remain open pending those details. The earlier Phase 5 direct connection used a different build.
+All three snapshots identified the candidate and recorded zero interruptions. Both sessions used TURN. The owner recognized the received file. Slipstream verified the received bytes in both directions; an independent SHA-256 comparison of the saved downloads remains outstanding. The earlier Phase 5 direct connection used a different build and different networks.
 
 ## Physical-device matrix
 
@@ -59,7 +61,7 @@ For each transfer use 32 KiB and 10 MiB fixtures, both endpoint reports, selecte
 | T03 | iPhone Safari → Windows Chrome | Same ordinary Wi-Fi | Normal | PENDING PHYSICAL TEST |
 | T04 | Chrome laptop A → Chrome laptop B | Same ordinary Wi-Fi | STUN-only QA copy | PENDING PHYSICAL TEST |
 | T05 | Chrome laptop A → Chrome laptop B | Both on third-device hotspot | STUN-only QA copy | PENDING PHYSICAL TEST |
-| T06 | Windows Brave → iPhone Safari | Same ordinary Wi-Fi | Normal | PENDING PHYSICAL TEST |
+| T06 | Windows Brave → iPhone Safari | Same ordinary Wi-Fi | Normal | PASS for QR pairing, automatic relay, receiver verification and sender acknowledgment. Larger fixture and independent download hash remain pending. |
 | T07 | Windows Chrome on Wi-Fi → iPhone Safari on cellular | Different networks | Normal | PENDING PHYSICAL TEST |
 | T08 | Windows Chrome displays code → iPhone Safari scans | Same ordinary Wi-Fi | Native camera, normal | PENDING PHYSICAL TEST |
 
