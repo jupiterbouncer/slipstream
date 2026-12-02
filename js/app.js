@@ -1,7 +1,6 @@
 /**
  * Slipstream Application Controller
- * Handles UI screen states, user events, Phase 1 direct peer verification,
- * Phase 2 File Transfer lifecycle, incoming preview, and visual trail transitions (§8, §9).
+ * Coordinates pairing, workspace navigation, messaging and the file-transfer lifecycle.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1174,7 +1173,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /**
-   * Process legacy Phase 1 test chat messages over the direct WebRTC DataChannel (§2.3)
+   * Display a legacy Phase 1 text message received on the WebRTC channel.
    */
   function handleIncomingChannelMessage(data) {
     if (typeof data === 'string') {
