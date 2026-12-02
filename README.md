@@ -1,31 +1,34 @@
 # Slipstream
 
-Pair two browsers, exchange messages and share files up to **100 MiB each**. The receiving person accepts each file. Their browser verifies its SHA-256 before offering a download. The sender shows success after receiving the verification acknowledgment.
+Slipstream is a CS341 web application for handing a file to someone who is online with you. Both browsers participate in the transfer. The receiving person accepts each file and can download it after SHA-256 verification. PHP and MySQL introduce the browsers without storing a copy of the file. [Live application](https://slipstream.gt.tc)
 
-## How sharing works
+1. Choose **Send a file**. The other person can enter the temporary code, open the join link or scan the QR with **Receive a file**.
+2. Use **Files** to queue files up to **100 MiB each**, accept or decline offers, request a file, preview supported formats and save verified downloads.
+3. Use **Messages** for text and links in either direction, **Activity** for session events, and **Settings** for a temporary display name and diagnostics.
 
-1. Choose **Send a file** on one device. On the other, choose **Receive a file** and enter the code or scan the QR. A pairing code lasts ten minutes.
-2. Use **Files** to offer one file or a queue, request a file, decline, cancel, preview or download. Each queued file uses the same single-file transfer engine. Start a new session with reversed roles to send files in the other direction.
-3. Use **Messages** for text and links and **Activity** for session history. Settings lets you change your display name, export diagnostics or end the session. Previously verified downloads stay in the current tab after disconnection.
+![Files workspace on the release candidate](qa/release/after/desktop/files.png)
 
-The browsers carry messages and file bytes on a DTLS-encrypted WebRTC data channel. PHP/MySQL temporarily exchanges signaling metadata. Google STUN supports address discovery. When configured, Metered provides automatic encrypted relay fallback. A person who knows a live code can participate in signaling. Share codes privately. Keep the tab open while sharing.
+The frontend uses HTML, CSS and event-driven JavaScript. A same-origin PHP/MySQL API exchanges SDP and ICE candidates. The browsers send data over one ordered, DTLS-encrypted WebRTC channel. ICE may select a direct route or a configured TURN relay. A pairing supports two devices. Files go from host to joiner, one at a time. Start a fresh pairing to reverse file direction or resend after a permanent loss. Keep both tabs open. The short code gives access to signaling and does not verify a person's identity.
 
 ## Run locally
 
-Use PHP with PDO MySQL, MySQL and a current browser. Import `database/schema.sql` into a local development database. Copy `config/config.example.php` to `config/config.local.php` and enter local credentials, or set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASS`. From the repository root run:
+Use PHP with PDO MySQL, a MySQL-compatible database with JSON functions and a browser with WebRTC and Web Crypto. Import [the local schema](database/schema.sql). Copy [the configuration template](config/config.example.php) to `config/config.local.php` and enter local database settings, or set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASS`. Run from the repository root.
 
 ```sh
 php -S 127.0.0.1:8000 router.php
 ```
 
-Open `http://localhost:8000` in two browser profiles. Camera and hashing require a secure context. Use HTTPS on a separate device. For local protocol/ICE regressions use Node 22 or newer and run `node --test qa/*.test.cjs`.
+Open `http://127.0.0.1:8000` in two browser profiles. Use a permitted HTTPS origin for separate devices. The checked-in TURN settings are empty. Run `node --test qa/*.test.cjs` with Node 22+ for the local protocol and connectivity regressions.
 
-## Release and verification
+## Submission documents
 
-| Area | Evidence |
-| --- | --- |
-| Implemented | Code/QR pairing, real-time chat and nicknames, per-file consent, progress, SHA-256 and acknowledgment, queue, verified previews/downloads, bounded recovery and route diagnostics. |
-| Automated verification | Mocked protocol and ICE tests, PHP/MySQL pairing checks and real Chrome-to-Chrome transfers against the upload package. See the register for the tested build and results. |
-| Physical verification | Historical direct and relayed connections are recorded separately. RC sign-off requires paired endpoint reports and an independently verified download. |
+| To find | Read |
+|---|---|
+| Pairing and file walkthroughs, constants and viva questions | [Viva reference](docs/VIVA_REFERENCE.md) |
+| Components, session lifecycle, route selection and security | [Architecture](docs/ARCHITECTURE.md) |
+| HTTP routes, binary transfer and application message contracts | [Protocol](docs/PROTOCOL.md) |
+| Hosting, TURN, package identity and rollback | [Deployment](docs/DEPLOYMENT.md) |
+| Reproducible tests and physical acceptance gates | [Testing](docs/TESTING.md) · [Acceptance register](qa/release/ACCEPTANCE.md) |
+| Milestones, documentation inventory and open findings | [Changelog](CHANGELOG.md) · [Submission audit](docs/SUBMISSION_AUDIT.md) |
 
-The [release acceptance register](qa/release/ACCEPTANCE.md) tracks the release gate, screenshots, test matrix and owner actions. The [deployment guide](INFINITYFREE_DEPLOYMENT.md) describes packaging, identifying a live commit and rollback. See [TURN setup](TURN_SETUP.md), the [file protocol](PHASE2_PROTOCOL.md) and [application messages](APPLICATION_MESSAGES.md) for implementation details.
+The candidate has physical evidence of relayed transfers in both directions across two sessions. Independent saved-download hashes, physical direct-transfer evidence for the candidate and final hosted build verification remain open. [Owner procedure](qa/release/OWNER.md)

@@ -34,5 +34,3 @@ Two Chrome tabs on one Windows computer used the local PHP router and MySQL sign
 | `test_0b.bin` | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 
 Closing the receiver tab during another transfer put the sender in the failed state. Separate physical devices and mobile browsers remain pending. To repeat manually, start the configured local server with `php -S 127.0.0.1:8000 router.php`, open the host at `http://127.0.0.1:8000`, follow its join URL in a second tab, and compare each downloaded file with the corresponding entry in `qa/fixtures/sha256sums.txt`.
-
-The web image proposed in PR #7 explicitly lists browser files. Include `js/transfer-protocol.js` in its Docker build context and public JavaScript directory when integrating the two branches.

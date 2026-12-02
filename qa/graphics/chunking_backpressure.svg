@@ -41,28 +41,28 @@
       <text x="191" y="22" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#FF5A3C">Chunk 2</text>
       <text x="191" y="38" text-anchor="middle" font-size="10" fill="#5B6472">16,384 B</text>
 
-      <text x="245" y="30" font-size="16" fill="#5B6472">&bull;&bull;&bull;</text>
+      <text x="245" y="30" font-size="16" fill="#5B6472">&#8226;&#8226;&#8226;</text>
 
       <!-- Chunk N-1 -->
       <rect x="290" y="0" width="70" height="48" rx="6" fill="#FFF5F2" stroke="#FF5A3C" stroke-width="1.2"/>
       <text x="325" y="22" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#FF5A3C">Final</text>
-      <text x="325" y="38" text-anchor="middle" font-size="10" fill="#5B6472">&le; 16 KiB</text>
+      <text x="325" y="38" text-anchor="middle" font-size="10" fill="#5B6472">&#8804; 16 KiB</text>
     </g>
 
     <!-- Formula Box -->
     <rect x="20" y="220" width="360" height="135" rx="8" fill="#F4F5F7" stroke="#E7E9ED"/>
     <text x="32" y="245" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="12" fill="#15171B">Protocol Slicing Rules (§3.2):</text>
-    <text x="32" y="270" font-size="11.5" fill="#5B6472">&bull; <tspan font-family="monospace">chunkSize = 16384</tspan> (16 KiB)</text>
-    <text x="32" y="292" font-size="11.5" fill="#5B6472">&bull; <tspan font-family="monospace">totalChunks = Math.ceil(size / 16384)</tspan></text>
-    <text x="32" y="314" font-size="11.5" fill="#5B6472">&bull; Ordered transmission: index 0, 1, 2, ... N-1</text>
-    <text x="32" y="336" font-size="11.5" fill="#2E9E83">&bull; Final chunk length: <tspan font-family="monospace">size - (chunkIndex * chunkSize)</tspan></text>
+    <text x="32" y="270" font-size="11.5" fill="#5B6472">&#8226; <tspan font-family="monospace">chunkSize = 16384</tspan> (16 KiB)</text>
+    <text x="32" y="292" font-size="11.5" fill="#5B6472">&#8226; <tspan font-family="monospace">totalChunks = Math.ceil(size / 16384)</tspan></text>
+    <text x="32" y="314" font-size="11.5" fill="#5B6472">&#8226; Ordered transmission: index 0, 1, 2, ... N-1</text>
+    <text x="32" y="336" font-size="11.5" fill="#2E9E83">&#8226; Final chunk length: <tspan font-family="monospace">size - (chunkIndex * chunkSize)</tspan></text>
   </g>
 
   <!-- Back-Pressure Watermark Visualization (Right) -->
   <g transform="translate(480, 90)" filter="url(#bp-shadow)">
     <rect width="440" height="380" rx="14" fill="#FFFFFF" stroke="#E7E9ED" stroke-width="1.5"/>
     <text x="20" y="32" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="14" fill="#15171B">2. Back-Pressure Flow Control (§6)</text>
-    <text x="20" y="52" font-size="11.5" fill="#5B6472">Prevents unbounded RAM buffering in RTCPeerConnection</text>
+    <text x="20" y="52" font-size="11.5" fill="#5B6472">Bounds outgoing data queued on the channel</text>
 
     <!-- Buffer Gauge -->
     <g transform="translate(30, 85)">
@@ -77,12 +77,12 @@
       <!-- High Water Line -->
       <line x1="-10" y1="85" x2="80" y2="85" stroke="#D93829" stroke-width="2"/>
       <text x="90" y="89" font-family="monospace" font-size="11" font-weight="700" fill="#D93829">1 MiB (High-Water Mark)</text>
-      <text x="90" y="105" font-size="10.5" fill="#5B6472">&rarr; PAUSE sending chunks to prevent buffer overflow</text>
+      <text x="90" y="105" font-size="10.5" fill="#5B6472">&#8594; PAUSE before a slice when above 1 MiB</text>
 
       <!-- Low Threshold Line -->
       <line x1="-10" y1="200" x2="80" y2="200" stroke="#2E9E83" stroke-width="2"/>
       <text x="90" y="204" font-family="monospace" font-size="11" font-weight="700" fill="#2E9E83">256 KiB (Low Threshold)</text>
-      <text x="90" y="220" font-size="10.5" fill="#5B6472">&rarr; RESUME on <tspan font-family="monospace">bufferedamountlow</tspan> event</text>
+      <text x="90" y="220" font-size="10.5" fill="#5B6472">&#8594; RESUME on <tspan font-family="monospace">bufferedamountlow</tspan> event</text>
 
       <!-- Active Buffer Fill simulation -->
       <rect x="8" y="120" width="34" height="122" rx="4" fill="#FF5A3C" opacity="0.8"/>
@@ -92,10 +92,10 @@
     <!-- Summary Box -->
     <g transform="translate(120, 260)">
       <rect x="0" y="0" width="300" height="95" rx="8" fill="#F4F5F7" stroke="#E7E9ED"/>
-      <text x="14" y="22" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="11.5" fill="#15171B">Implementation Guarantee:</text>
-      <text x="14" y="42" font-size="10.5" fill="#5B6472">&bull; Never queue an entire 100 MiB file at once</text>
-      <text x="14" y="58" font-size="10.5" fill="#5B6472">&bull; Browser memory remains flat and responsive</text>
-      <text x="14" y="74" font-size="10.5" fill="#5B6472">&bull; Listeners removed cleanly on finish or cancel</text>
+      <text x="14" y="22" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="11.5" fill="#15171B">Resource usage</text>
+      <text x="14" y="42" font-size="10.5" fill="#5B6472">&#8226; Never queue an entire 100 MiB file at once</text>
+      <text x="14" y="58" font-size="10.5" fill="#5B6472">&#8226; Whole-file hashing also uses memory</text>
+      <text x="14" y="74" font-size="10.5" fill="#5B6472">&#8226; Listeners removed cleanly on finish or cancel</text>
     </g>
   </g>
 </svg>

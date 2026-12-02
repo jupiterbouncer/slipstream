@@ -1,6 +1,6 @@
 # Slipstream release acceptance
 
-**Engineering candidate** `a511df62a34d06bef3a2f268d1be3c5fd75fdfee` · **Version** 1.0.0-rc.1 · **Diagnostic schema** 2. The package reads committed files. Later evidence-only commits do not change this candidate's app or upload directory. To reproduce this exact release from a later checkout, create a detached worktree at the full SHA above, then run the packager there. The full SHA in the generated release.json is authoritative.
+**Engineering candidate** `a511df62a34d06bef3a2f268d1be3c5fd75fdfee` · **Version** 1.0.0-rc.1 · **Diagnostic schema** 2. The package reads committed files. This register describes the named candidate. The submission audit’s help-text revision has a different package identifier. See the [audit](../../docs/SUBMISSION_AUDIT.md) for that distinction. To reproduce this exact release from a later checkout, create a detached worktree at the full SHA above, then run the packager there. The full SHA in the generated release.json is authoritative.
 
 ## Repository reconciliation
 
@@ -24,7 +24,7 @@ Windows, PHP 8.2.33 with PDO MySQL, disposable MySQL 8.0.46, Node 24.13.0 and Ch
 | Workspace and visual QA | PASS | Populated chat, literal markup, multiline text and links, names, empty Send, reading older messages, clipboard fallback, activity, requests, previews, queue, retained downloads, keyboard focus, reduced motion and QR camera simulation. Tested accessible names through Chrome’s accessibility tree and checked 200% root text sizing. Eight widths from 320 to 1280 px including 414, plus 844×390 landscape and a 390×385 shortened viewport. |
 | Live source inspection | PASS | Normal Chrome reached the live site. After line-ending normalization, all 18 compared public homepage/stylesheet/application-script responses matched staging; five differed from master and eight from the then-current RC frontend source. Installed TURN config was excluded. The hosted page has no release marker. Public assets cannot establish private configuration, backend identity or the exact deployed commit. |
 | Candidate frontend identity and physical smoke transfer | PASS | Owner saw the expected Diagnostics label. All three endpoint exports contain the full candidate SHA. Reports (5) and (6) agree on the same completed transfer. The exports do not attest the backend source or an on-disk download hash. |
-| Real mobile camera, network loss, iOS keyboard and suspension | PENDING PHYSICAL TEST | Synthetic camera, shortened viewport and injected browser state changes exercise application behavior. Test the native events on Safari. |
+| Chrome-displayed QR on native Safari, network loss, iOS keyboard and suspension | PENDING PHYSICAL TEST | The owner confirmed Brave/Safari QR on hostel Wi-Fi. The Chrome/Safari T08 procedure, denied-camera path, native interruption, iOS keyboard and suspension still need physical evidence. |
 | Automatic TURN fallback on this candidate | PASS | Both endpoints in reports (5) and (6) recorded available TURN and selected a succeeded relay path. The receiver verified the file and the sender received its acknowledgment. |
 
 ### Security and deployment review
@@ -89,4 +89,4 @@ Additional mobile views: [Conversation](after/mobile/conversation.png) · [Long 
 
 ## Decision
 
-**READY FOR PHYSICAL ACCEPTANCE.** The candidate has demonstrated physical relayed transfers in both directions. The remaining physical gates include independent download hashes, a direct-route test, native QR, a larger transfer and recovery over an extended session. Provider permission and the hosted release manifest check also remain open. For each test append date, build, device/browser, sender, mode, selected types at both ends, file sizes, hashes, duration, status and a private evidence reference. Accepted statuses are PASS, FAIL, PENDING PHYSICAL TEST, BLOCKED and NOT APPLICABLE.
+**READY FOR PHYSICAL ACCEPTANCE.** The candidate has demonstrated physical relayed transfers in both directions. The remaining physical gates include independent download hashes, a direct-route test, the Chrome/Safari T08 QR procedure, a larger transfer and recovery over an extended session. Provider permission and the hosted release manifest check also remain open. For each test append date, build, device/browser, sender, mode, selected types at both ends, file sizes, hashes, duration, status and a private evidence reference. Accepted statuses are PASS, FAIL, PENDING PHYSICAL TEST, BLOCKED and NOT APPLICABLE.
