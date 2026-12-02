@@ -117,7 +117,7 @@ foreach ($testSpecs as $spec) {
         'totalChunks' => $totalChunks,
         'finalChunkSize' => $finalChunkSize,
         'sha256' => $hash,
-        'path' => $filePath
+        'path' => $spec['name']
     ];
 
     $manifest['files'][] = $entry;

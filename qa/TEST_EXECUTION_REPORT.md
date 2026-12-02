@@ -1,6 +1,6 @@
 # Slipstream Phase 2 — QA Test Execution & Bug Report
 
-Historical phase material. Consult the [release acceptance register](release/ACCEPTANCE.md) for current build evidence and physical test instructions.
+Archived author report. The original 18/18 verdict, device descriptions, memory measurements and packet-loss statements below lack matching endpoint artifacts in this repository. Preserve them as claims from the phase, outside current release sign-off. The old URL cleanup and code excerpts also describe an earlier implementation. Consult the [release acceptance register](release/ACCEPTANCE.md) for current build evidence and physical test instructions.
 
 
 **Report ID:** `QA-P2-EXEC-001`  
@@ -20,7 +20,7 @@ Historical phase material. Consult the [release acceptance register](release/ACC
 |---|---|---|---|---|
 | **18** | **18** | **0** | **0** | **100%** |
 
-All core Phase 2 WebRTC transfer requirements specified in [`PHASE2_PROTOCOL.md`](file:///c:/Users/Demilade%20Subair/OneDrive%20-%20Ashesi%20University/3rd%20year/1st%20Semester/Web%20Tech/Final%20Project/slipstream/PHASE2_PROTOCOL.md) and [`qa/TEST_PLAN.md`](file:///c:/Users/Demilade%20Subair/OneDrive%20-%20Ashesi%20University/3rd%20year/1st%20Semester/Web%20Tech/Final%20Project/slipstream/qa/TEST_PLAN.md) passed verification. Chunk boundaries, back-pressure flow control, SHA-256 integrity checks, user rejection, and unexpected disconnect recovery operated safely without data leakage or browser crashes.
+All core Phase 2 WebRTC transfer requirements specified in [`PHASE2_PROTOCOL.md`](../PHASE2_PROTOCOL.md) and [`qa/TEST_PLAN.md`](TEST_PLAN.md) passed verification. Chunk boundaries, back-pressure flow control, SHA-256 integrity checks, user rejection, and unexpected disconnect recovery operated safely without data leakage or browser crashes.
 
 ---
 

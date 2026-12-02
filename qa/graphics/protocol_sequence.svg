@@ -51,7 +51,7 @@
   <!-- Step 2: Receiver decision -->
   <g transform="translate(820, 220)">
     <rect x="-115" y="-14" width="230" height="28" rx="6" fill="#F4F5F7" stroke="#E7E9ED"/>
-    <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="600" fill="#5B6472">Show Preview &rarr; User Clicks Accept</text>
+    <text x="0" y="4" text-anchor="middle" font-size="11" font-weight="600" fill="#5B6472">Show file metadata &#8594; User clicks Accept</text>
   </g>
 
   <!-- Message 2: file-accept -->
@@ -120,6 +120,6 @@
 
   <!-- Footer note -->
   <g transform="translate(480, 680)">
-    <text text-anchor="middle" font-size="11.5" fill="#5B6472">Note: At any failure or cancellation, file-cancel or file-error is emitted immediately, partial buffers are purged, and download is suppressed.</text>
+    <text text-anchor="middle" font-size="11.5" fill="#5B6472">Failure or cancellation discards partial data. A closed channel can prevent delivery of a terminal control.</text>
   </g>
 </svg>

@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 -- Rate limits table to prevent brute-force guessing of pairing codes (§6, §7)
 -- Uses SHA-256 hash of IP address to protect privacy.
--- Rows are automatically purged after the rate-limit window.
+-- Later API requests clean up rows whose last attempt is over 15 minutes old.
 CREATE TABLE IF NOT EXISTS rate_limits (
   ip_hash VARCHAR(64) PRIMARY KEY,
   failed_attempts INT NOT NULL DEFAULT 1,

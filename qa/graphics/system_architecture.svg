@@ -35,13 +35,13 @@
     <text x="38" y="23" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="13" fill="#15171B">Lightweight Signaling Plane (HTTP / REST)</text>
 
     <!-- Details -->
-    <text x="20" y="60" font-size="12" font-weight="600" fill="#5B6472">Backend Stack: <tspan fill="#15171B">PHP 8.2 &bull; MySQL &bull; PDO Prepared Statements</tspan></text>
-    <text x="20" y="80" font-size="11.5" fill="#5B6472">&bull; Ephemeral 6-char pairing session creation &amp; QR routing</text>
-    <text x="20" y="98" font-size="11.5" fill="#5B6472">&bull; SDP Offer/Answer relay &amp; ICE Candidate polling</text>
+    <text x="20" y="60" font-size="12" font-weight="600" fill="#5B6472">Backend Stack: <tspan fill="#15171B">PHP 8.2 &#8226; MySQL &#8226; PDO Prepared Statements</tspan></text>
+    <text x="20" y="80" font-size="11.5" fill="#5B6472">&#8226; Ephemeral 6-char pairing code and session creation</text>
+    <text x="20" y="98" font-size="11.5" fill="#5B6472">&#8226; SDP Offer/Answer relay &amp; ICE Candidate polling</text>
     
     <!-- Zero File Bytes Badge -->
     <rect x="20" y="106" width="320" height="20" rx="4" fill="#FDE8E6"/>
-    <text x="35" y="120" font-size="10.5" font-weight="600" fill="#D93829">&bull; ZERO FILE BYTES TOUCH THIS SERVER OR DATABASE</text>
+    <text x="35" y="120" font-size="10.5" font-weight="600" fill="#D93829">&#8226; ZERO FILE BYTES TOUCH THIS SERVER OR DATABASE</text>
   </g>
 
   <!-- Host Device (Browser A - Sender) -->
@@ -63,26 +63,26 @@
     <g transform="translate(18, 62)">
       <rect width="344" height="68" rx="8" fill="#F4F5F7" stroke="#E7E9ED"/>
       <text x="14" y="22" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="12" fill="#15171B">File Selection &amp; Pre-hash Engine</text>
-      <text x="14" y="40" font-size="11" fill="#5B6472">&bull; <tspan font-family="monospace">File.slice(offset, 16384)</tspan> &rarr; 16 KiB binary chunks</text>
-      <text x="14" y="56" font-size="11" fill="#5B6472">&bull; <tspan font-family="monospace">crypto.subtle.digest('SHA-256')</tspan> whole-file hash</text>
+      <text x="14" y="40" font-size="11" fill="#5B6472">&#8226; <tspan font-family="monospace">File.slice(offset, offset + 16384)</tspan> &#8594; 16 KiB binary chunks</text>
+      <text x="14" y="56" font-size="11" fill="#5B6472">&#8226; <tspan font-family="monospace">crypto.subtle.digest('SHA-256')</tspan> whole-file hash</text>
     </g>
 
     <!-- 2. Sender Control & Backpressure -->
     <g transform="translate(18, 142)">
       <rect width="344" height="82" rx="8" fill="#F4F5F7" stroke="#E7E9ED"/>
       <text x="14" y="22" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="12" fill="#15171B">SlipstreamFileSender (js/file-sender.js)</text>
-      <text x="14" y="40" font-size="11" fill="#5B6472">&bull; Protocol Version 1 Envelope generator</text>
-      <text x="14" y="56" font-size="11" fill="#5B6472">&bull; Back-pressure: <tspan font-family="monospace">bufferedAmount</tspan> pause @ 1 MiB</text>
-      <text x="14" y="72" font-size="11" fill="#5B6472">&bull; Resume on <tspan font-family="monospace">bufferedamountlow</tspan> (&le; 256 KiB)</text>
+      <text x="14" y="40" font-size="11" fill="#5B6472">&#8226; Protocol Version 1 Envelope generator</text>
+      <text x="14" y="56" font-size="11" fill="#5B6472">&#8226; Back-pressure: <tspan font-family="monospace">bufferedAmount</tspan> pause @ 1 MiB</text>
+      <text x="14" y="72" font-size="11" fill="#5B6472">&#8226; Resume on <tspan font-family="monospace">bufferedamountlow</tspan> (&#8804; 256 KiB)</text>
     </g>
 
     <!-- 3. WebRTC Manager -->
     <g transform="translate(18, 236)">
       <rect width="344" height="88" rx="8" fill="#E6F5F1" stroke="#2E9E83" stroke-width="1.2"/>
       <text x="14" y="22" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="12" fill="#2E9E83">SlipstreamPeer Transport Layer (js/webrtc.js)</text>
-      <text x="14" y="40" font-size="11" fill="#15171B">&bull; <tspan font-family="monospace">sendControl(msg)</tspan> &rarr; JSON UTF-8 envelope</text>
-      <text x="14" y="56" font-size="11" fill="#15171B">&bull; <tspan font-family="monospace">sendBinary(chunk)</tspan> &rarr; Raw ArrayBuffer</text>
-      <text x="14" y="72" font-size="11" fill="#5B6472">&bull; Ordered, reliable <tspan font-family="monospace">RTCDataChannel</tspan></text>
+      <text x="14" y="40" font-size="11" fill="#15171B">&#8226; <tspan font-family="monospace">sendControl(msg)</tspan> &#8594; JSON UTF-8 envelope</text>
+      <text x="14" y="56" font-size="11" fill="#15171B">&#8226; <tspan font-family="monospace">sendBinary(chunk)</tspan> &#8594; Raw ArrayBuffer</text>
+      <text x="14" y="72" font-size="11" fill="#5B6472">&#8226; Ordered, reliable <tspan font-family="monospace">RTCDataChannel</tspan></text>
     </g>
   </g>
 
@@ -105,27 +105,27 @@
     <g transform="translate(18, 62)">
       <rect width="344" height="80" rx="8" fill="#E6F5F1" stroke="#2E9E83" stroke-width="1.2"/>
       <text x="14" y="22" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="12" fill="#2E9E83">SlipstreamPeer Transport Layer (js/webrtc.js)</text>
-      <text x="14" y="40" font-size="11" fill="#15171B">&bull; <tspan font-family="monospace">binaryType = 'arraybuffer'</tspan> + Blob arrival queue</text>
-      <text x="14" y="56" font-size="11" fill="#15171B">&bull; Envelope routing: <tspan font-family="monospace">onControlMessage()</tspan></text>
-      <text x="14" y="72" font-size="11" fill="#15171B">&bull; Binary chunk routing: <tspan font-family="monospace">onBinaryMessage()</tspan></text>
+      <text x="14" y="40" font-size="11" fill="#15171B">&#8226; <tspan font-family="monospace">binaryType = 'arraybuffer'</tspan> + Blob arrival queue</text>
+      <text x="14" y="56" font-size="11" fill="#15171B">&#8226; Envelope routing: <tspan font-family="monospace">onControlMessage()</tspan></text>
+      <text x="14" y="72" font-size="11" fill="#15171B">&#8226; Binary chunk routing: <tspan font-family="monospace">onBinaryMessage()</tspan></text>
     </g>
 
     <!-- 2. Receiver Engine -->
     <g transform="translate(18, 154)">
       <rect width="344" height="80" rx="8" fill="#F4F5F7" stroke="#E7E9ED"/>
       <text x="14" y="22" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="12" fill="#15171B">SlipstreamFileReceiver (js/file-receiver.js)</text>
-      <text x="14" y="40" font-size="11" fill="#5B6472">&bull; Validates metadata before showing user preview</text>
-      <text x="14" y="56" font-size="11" fill="#5B6472">&bull; Collects ordered chunks into Blob</text>
-      <text x="14" y="72" font-size="11" fill="#5B6472">&bull; Throttled <tspan font-family="monospace">file-progress</tspan> updates (250ms / 1%)</text>
+      <text x="14" y="40" font-size="11" fill="#5B6472">&#8226; Validates metadata before showing user preview</text>
+      <text x="14" y="56" font-size="11" fill="#5B6472">&#8226; Collects ordered chunks into Blob</text>
+      <text x="14" y="72" font-size="11" fill="#5B6472">&#8226; Throttled <tspan font-family="monospace">file-progress</tspan> updates (250ms / 1%)</text>
     </g>
 
     <!-- 3. Integrity & Download -->
     <g transform="translate(18, 246)">
       <rect width="344" height="78" rx="8" fill="#F4F5F7" stroke="#E7E9ED"/>
       <text x="14" y="22" font-family="'Space Grotesk', sans-serif" font-weight="600" font-size="12" fill="#15171B">Verification &amp; Download Engine</text>
-      <text x="14" y="40" font-size="11" fill="#5B6472">&bull; Compares computed SHA-256 vs offer &amp; completion</text>
-      <text x="14" y="56" font-size="11" fill="#5B6472">&bull; Emits <tspan font-family="monospace">file-complete-ack</tspan> with status: verified</text>
-      <text x="14" y="72" font-size="11" fill="#2E9E83">&bull; Unlocks verified Blob download link</text>
+      <text x="14" y="40" font-size="11" fill="#5B6472">&#8226; Compares computed SHA-256 vs offer &amp; completion</text>
+      <text x="14" y="56" font-size="11" fill="#5B6472">&#8226; Emits <tspan font-family="monospace">file-complete-ack</tspan> with status: verified</text>
+      <text x="14" y="72" font-size="11" fill="#2E9E83">&#8226; Unlocks verified Blob download link</text>
     </g>
   </g>
 
@@ -144,8 +144,8 @@
     <rect x="0" y="0" width="140" height="70" rx="10" fill="#FFFFFF" stroke="#FF5A3C" stroke-width="2.2" filter="url(#card-shadow)"/>
     <text x="16" y="22" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="12" fill="#FF5A3C">RTCDataChannel</text>
     <text x="14" y="38" font-size="10" font-weight="600" fill="#15171B">slipstream-transfer</text>
-    <text x="18" y="52" font-size="9.5" fill="#5B6472">&bull; DTLS Encrypted</text>
-    <text x="18" y="64" font-size="9.5" fill="#5B6472">&bull; Peer-to-Peer direct</text>
+    <text x="18" y="52" font-size="9.5" fill="#5B6472">&#8226; DTLS Encrypted</text>
+    <text x="18" y="64" font-size="9.5" fill="#5B6472">&#8226; Peer-to-Peer direct</text>
 
     <!-- Arrow Left-to-Right: Binary Chunks (Coral) -->
     <path d="M -30 25 L -5 25" fill="none" stroke="#FF5A3C" stroke-width="2.5" marker-end="url(#arrow-coral)"/>

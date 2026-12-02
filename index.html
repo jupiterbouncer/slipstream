@@ -453,7 +453,7 @@
         <div class="modal-content" style="margin-top: 1rem;">
           <p>Slipstream connects browsers for encrypted file sharing, with an optional relay for restrictive networks.</p>
           <ul>
-            <li><strong>Session Creation:</strong> The sender generates a temporary 6-character code and QR code.</li>
+            <li>PHP generates the temporary pairing code. The sender’s browser displays it and creates a QR code for the join link.</li>
             <li><strong>Signaling Only:</strong> The lightweight PHP/MySQL backend coordinates WebRTC connection metadata (SDP offer/answer and ICE candidates).</li>
             <li>Browsers exchange files over an <code>RTCDataChannel</code> with DTLS encryption.</li>
             <li>When a TURN relay is configured and selected, encrypted file data travels through the third-party relay and uses internet bandwidth.</li>
@@ -471,7 +471,7 @@
           <p>We believe in transparent, verifiable privacy:</p>
           <ul>
             <li><strong>No Accounts:</strong> No sign-ups, passwords, or personal profiles.</li>
-            <li><strong>Ephemeral Data:</strong> Pairing records expire automatically after 10 minutes and are completely purged from the server.</li>
+            <li>Pairing codes expire after 10 minutes by default. Leaving a session requests deletion. Later signaling requests clean up expired records.</li>
             <li><strong>Brute-Force Protection:</strong> Pairing lookups are rate-limited using one-way cryptographic hashes.</li>
             <li><strong>In-Transit DTLS Encryption:</strong> WebRTC data channels enforce end-to-end DTLS encryption between the two peer browsers.</li>
             <li>An optional TURN provider forwards encrypted traffic and can observe connection metadata and traffic volume. Connection diagnostics show the selected route when the browser exposes it.</li>
@@ -494,7 +494,7 @@
           <h3>Why can’t I paste or connect?</h3>
           <p>If clipboard permission is denied, paste into the message composer manually. Pairing requires both browsers to stay open.</p>
           <ul>
-            <li>Ensure both devices are connected to the same Wi-Fi or local network.</li>
+            <li>Both devices need access to the signaling site. Pairing can work across networks. Some networks require a TURN relay.</li>
             <li>Check that your firewall or router allows local UDP traffic.</li>
             <li>If accessing from a mobile device over a LAN IP address, modern browsers require HTTPS to enable secure context features like camera QR scanning.</li>
             <li>Pairing codes expire after 10 minutes; if expired, create a fresh session on the sender device.</li>

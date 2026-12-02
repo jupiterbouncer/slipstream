@@ -8,7 +8,7 @@ Ask InfinityFree support whether a classroom site that briefly polls same-origin
 
 ### O2 · Identify the QA deployment — blocks testing this candidate
 
-Use a permitted separate HTTPS **domain root** with its own database and isolated configuration. The app addresses `/sessions` at the domain root. Follow the [upload procedure](../../INFINITYFREE_DEPLOYMENT.md). Compare the full SHA in `/release.json` with the package and the first 12 characters shown in Diagnostics. Export a report and compare its full `release.commit`. A mismatch means refresh and correct the upload before continuing.
+Use a permitted separate HTTPS **domain root** with its own database and isolated configuration. The app addresses `/sessions` at the domain root. Follow the [upload procedure](../../docs/DEPLOYMENT.md). Compare the full SHA in `/release.json` with the package and the first 12 characters shown in Diagnostics. Export a report and compare its full `release.commit`. A mismatch means refresh and correct the upload before continuing.
 
 Prepare a second permitted QA origin/database for STUN-only tests. Install the same package, putting its unmodified empty `turn-config.example.js` at `htdocs/js/turn-config.js`. On the normal QA origin install the existing credential-scoped configuration. Verify the diagnostic TURN outcome is disabled on the former and available on the latter. Keep the live origin intact.
 
@@ -47,4 +47,4 @@ For T08, display the sender QR on Windows. Open **Receive a file → Scan QR cod
 
 ### O6 · Authorize promotion and verify deployment — blocks public release
 
-Record the results, both reports and digests. Treat T04–T06 as extended compatibility when that hardware is unavailable. Review any unresolved direct or relay objective explicitly. After owner sign-off, review the staging PR, choose when to merge and use the approved release package. Verify the hosted full SHA, public assets, pairing, route and a small verified download. If the SHA or smoke test fails, restore the previous matched package using the deployment guide and keep the gate open.
+Record the results, both reports and digests. Treat T04–T06 as extended compatibility when that hardware is unavailable. Review any unresolved direct or relay objective explicitly. The original candidate entered master via PRs #18 and #19. Record the exact build chosen for any subsequent promotion and use its matched package after owner sign-off. Verify the hosted full SHA, public assets, pairing, route and a small verified download. If the SHA or smoke test fails, restore the previous matched package using the deployment guide and keep the gate open.
