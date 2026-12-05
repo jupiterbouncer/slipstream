@@ -48,3 +48,9 @@ Desktop.ini
 
 # Generated public upload directories
 /build/infinityfree/
+
+# QA and internal development documentation
+/qa/*
+!/qa/release/
+!/qa/release/ACCEPTANCE.md
+!/qa/release/OWNER.md
